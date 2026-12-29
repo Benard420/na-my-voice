@@ -1,0 +1,13 @@
+{
+  "title": "Coffee shop advert",
+  "lines": [
+    { "id": "1", "seconds": 4, "text": "You know that first sip in the morning?" },
+    { "id": "2", "seconds": 4, "text": "The one that makes everything quiet." },
+    { "id": "3", "seconds": 5, "text": "We roast our beans ten minutes from where you are standing." },
+    { "id": "4", "seconds": 4, "text": "No syrup. No long queue." },
+    { "id": "5", "seconds": 5, "text": "Just good coffee, and someone who remembers your name." },
+    { "id": "6", "seconds": 4, "text": "We open at six, before the traffic starts." },
+    { "id": "7", "seconds": 3, "text": "Bring your own cup if you have one." },
+    { "id": "8", "seconds": 3, "text": "Your first one is on us." }
+  ]
+}

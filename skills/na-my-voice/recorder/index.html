@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Na My Voice recorder</title>
+<meta name="claude:search" content="A voice recorder that sends recordings to Claude. A person reads a script one line at a time, or records anything else, with record, pause, resume, stop, play back and record again, changes how the voice sounds if wanted (woman, man, old woman, old man, robot, auto-tune, pitch, bass, speed), then sends the chosen takes to Claude. The recording area turns solid red while the microphone is live. Also called a voiceover booth, voice memo or narration recorder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#1a1212);--ink:light-dark(#231616,#f7eeec);--soft:light-dark(#6f5b59,#bfaaa6);
+  --stage:light-dark(#f9e6e2,#331f1d);--fill:light-dark(#f7f1f0,#271b1a);--fill2:light-dark(#efe5e3,#352523);
+  --rec:#c22a1d;--rec2:#ad2418;--solid:light-dark(#231616,#f7eeec);--on:light-dark(#fff,#231616);--wave:light-dark(#c22a1d,#f0897d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:24px 16px 32px;text-align:center}
+h1{font-size:22px;font-weight:600;line-height:1.2;margin:0 0 14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.logo{width:32px;height:32px;stroke:#fff;stroke-width:6}.logo rect{fill:var(--rec);stroke:none}
+button,select,input,.file{font:inherit;color:inherit}
+button,.file{border:0;border-radius:24px;min-height:48px;padding:0 22px;background:var(--fill2);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background-color .15s,transform .1s}
+button:active:not(:disabled),.file:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible,.file:focus-within{outline:3px solid light-dark(#1f5fbf,#8fbcff);outline-offset:3px}
+select{min-height:44px;max-width:100%;padding:0 14px;border-radius:12px;border:1px solid light-dark(#a08f8c,#8a7471);background:var(--bg);text-overflow:ellipsis}
+#pick{margin-bottom:18px}
+#stage{background:var(--stage);border-radius:28px;padding:26px 24px 28px;transition:background-color .2s,color .2s;display:flex;flex-direction:column;align-items:center}
+#stage.live{background:var(--rec);color:#fff}
+#where{font-weight:500;color:var(--soft)}
+.live #where{color:#fff}
+#words{font-size:clamp(23px,4.4vw,32px);font-weight:500;line-height:1.3;margin:10px 0 0;min-height:5.2em;display:grid;place-items:center;max-width:26em;text-wrap:balance;overflow-wrap:anywhere}
+#name{width:100%;max-width:460px;min-height:52px;margin:calc(2.6em - 20px) 0;border:1px solid light-dark(#a08f8c,#8a7471);border-radius:14px;background:var(--bg);color:var(--ink);text-align:center;padding:0 16px;font-size:18px}
+#wave{position:relative;width:100%;height:76px;margin-top:8px;border-radius:12px}
+#wave:focus-within{outline:3px solid light-dark(#1f5fbf,#8fbcff);outline-offset:3px}
+canvas{color:var(--wave);width:100%;height:100%;display:block}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#time{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}
+#note{min-height:3em;margin:4px 0 6px;max-width:34em;display:grid;place-items:center;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#acts{min-height:56px}
+#acts button{min-height:56px;padding:0 26px;border-radius:28px;background:light-dark(#fff,#4a302d);color:var(--ink)}
+#acts .rec{background:var(--rec);color:#fff}
+.live #acts button{background:#fff;color:#231616}
+.live #acts .quiet{background:#9f2015;color:#fff}
+#takes{margin-top:14px;min-height:44px}
+#takes:empty{min-height:0;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;border-radius:24px;background:light-dark(#efd3cd,#4a302d)}
+.seg button{min-height:40px;padding:0 16px;background:none;font-weight:500}
+.seg [aria-pressed=true]{background:light-dark(#fff,#1a1212);font-weight:600}
+#fx{width:100%;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#voices button{padding:0 12px}
+#knobs{width:100%;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;padding:8px 0 0}
+#knobs label{display:grid;grid-template-columns:1fr auto;font-weight:500;text-align:left}
+#knobs output{font-variant-numeric:tabular-nums;color:var(--soft)}
+#knobs input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--rec);cursor:pointer}
+#fx .plain{background:none;min-height:44px;font-weight:500}
+#lines{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:6px}
+#lines button{width:100%;min-height:56px;padding:10px 20px;border-radius:16px;background:none;font-weight:400;justify-content:space-between;gap:16px;text-align:left}
+#lines [aria-current=true]{background:var(--fill)}
+#lines .st{flex:none;color:var(--soft);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+#more{margin:20px 0 0}
+.file{background:none;position:relative;font-weight:500}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file:has(:disabled){opacity:.45}
+#mic{display:block;margin-top:22px;color:var(--soft)}
+#mic select{display:block;margin:6px auto 0;color:var(--ink)}
+#bar{position:sticky;bottom:0;background:var(--bg);padding:12px 16px 16px;text-align:center;margin-top:12px}
+#send{background:var(--solid);color:var(--on);min-height:52px;padding:0 30px;border-radius:26px}
+#said{margin:0 auto 10px;max-width:36em}
+#said:empty{display:none}
+footer{padding:28px 0 0;font-size:14px;color:var(--soft)}
+footer a{color:inherit;display:inline-block;padding:12px}
+@media(hover:hover){button:hover:not(:disabled),.file:hover{background:light-dark(#e8dcd9,#402d2a)}
+  #acts button:hover{background:light-dark(#fff6f4,#573a36)}#acts .rec:hover{background:var(--rec2)}
+  .live #acts button:hover{background:#ffeeeb}.live #acts .quiet:hover{background:#8f1c12}
+  #lines button:hover:not(:disabled){background:var(--fill)}#send:hover:not(:disabled){background:light-dark(#3a2826,#fff)}
+  .seg button:hover{background:light-dark(#f6e2de,#5a3c38)}.seg [aria-pressed=true]:hover{background:light-dark(#fff,#1a1212)}}
+@media(max-width:480px){#knobs{grid-template-columns:1fr}#voices{gap:2px}#voices button{padding:0 8px;font-size:15px}#stage{padding:22px 16px 24px;border-radius:22px}#acts button{padding:0 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><path d="M14 17v30M23 18v9M32 27.5v9M41 37v9M50 17v30"/></svg>Na My Voice</h1>
+  <div id="pick"><select id="script" aria-label="What to record"></select></div>
+  <section id="stage" aria-label="Recorder">
+    <div id="where"></div>
+    <p id="words"></p>
+    <input id="name" maxlength="120" placeholder="Name this recording" aria-label="Name this recording" hidden>
+    <div id="wave"><canvas id="cv" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the recording" hidden></div>
+    <div id="time">0:00</div>
+    <div id="note" role="status"></div>
+    <div id="acts" class="row"></div>
+    <div id="takes"></div>
+    <div id="fx" hidden>
+      <div id="voices" class="seg" role="group" aria-label="Voice"></div>
+      <div id="knobs" hidden></div>
+      <div class="row"><button id="adjust" class="plain" aria-expanded="false" aria-controls="knobs">Adjust</button><button id="reset" class="plain" hidden>Reset</button></div>
+    </div>
+  </section>
+  <ul id="lines"></ul>
+  <div id="more" class="row">
+    <button id="add" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New recording</button>
+    <label class="file"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Add an audio file<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac"></label>
+  </div>
+  <label id="mic" hidden>Microphone<select id="mics"></select></label>
+  <footer><a href="https://www.sandrabenard.com">Ideated and built by Sandra Benard Studio</a></footer>
+</main>
+<div id="bar"><p id="said" role="status"></p><button id="tell" hidden>Tell Claude</button><button id="send" disabled>Send to Claude</button></div>
+
+<script id="engine">
+/* Changes a voice on this device: finds the pitch, cuts the speech into one small piece per vocal beat,
+   then lays the pieces back at a new pitch, size and speed (PSOLA). No AI model and nothing is uploaded. */
+const Voice = (() => {
+  // `to` is a typical pitch in Hz for that kind of voice, so the change depends on how the speaker already sounds.
+  const VOICES = { mine:{}, woman:{to:205}, man:{to:108}, oldwoman:{to:178,old:1,speed:.9}, oldman:{to:128,old:1,speed:.88}, robot:{robot:1}, tune:{tune:1} };
+  const PLAIN = {voice:'mine',pitch:0,size:0,bass:0,bright:0,tune:0,speed:0};
+  const changed = o => !!o && Object.keys(PLAIN).some(k => (o[k] ?? PLAIN[k]) !== PLAIN[k]);
+  const breathe = () => new Promise(r => setTimeout(r));
+
+  function shelf(x, sr, hz, db, high){          // bass and treble
+    if(!db) return; const A=10**(db/40), w=2*Math.PI*hz/sr, c=Math.cos(w)*(high?-1:1), a=Math.sin(w)*Math.SQRT1_2, q=2*Math.sqrt(A)*a, s=high?-1:1;
+    const a0=(A+1)+(A-1)*c+q, b0=A*((A+1)-(A-1)*c+q)/a0, b1=s*2*A*((A-1)-(A+1)*c)/a0, b2=A*((A+1)-(A-1)*c-q)/a0, a1=s*-2*((A-1)+(A+1)*c)/a0, a2=((A+1)+(A-1)*c-q)/a0;
+    let x1=0,x2=0,y1=0,y2=0; for(let i=0;i<x.length;i++){ const v=x[i], y=b0*v+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1; x1=v; y2=y1; y1=y; x[i]=y } }
+
+  async function pitch(x, sr){                  // Hz every 10 ms, 0 where there is no voiced sound
+    const D=Math.max(1,Math.round(sr/8000)), r=sr/D, n=Math.floor(x.length/D), d=new Float32Array(n);
+    for(let i=0;i<n;i++){ let s=0; for(let j=0;j<D;j++) s+=x[i*D+j]; d[i]=s/D }
+    const hop=Math.round(r/100), W=Math.round(r*.035), lo=Math.floor(r/420), hi=Math.ceil(r/62), F=Math.max(0,Math.floor((n-W-hi-2)/hop));
+    let loud=0; for(let i=0;i<n;i++) loud+=d[i]*d[i]; const floor=loud/Math.max(1,n)*.02*W;
+    const cand=[], c=new Float32Array(hi+2);
+    for(let f=0;f<F;f++){ if(f%2000===1999) await breathe();
+      const o=f*hop, list=[[0,.46]]; let e0=0; for(let i=0;i<W;i++) e0+=d[o+i]**2;
+      if(e0>floor){ let e=0; for(let i=0;i<W;i++) e+=d[o+lo-1+i]**2;
+        for(let l=lo-1;l<=hi+1;l++){ let s=0; for(let i=0;i<W;i++) s+=d[o+i]*d[o+l+i]; c[l]=s/Math.sqrt(e0*e+1e-12); e+=d[o+l+W]**2-d[o+l]**2 }
+        for(let l=lo;l<=hi;l++) if(c[l]>.4&&c[l]>=c[l-1]&&c[l]>c[l+1]){ const k=c[l-1]-2*c[l]+c[l+1]; list.push([r/(l+(k?(c[l-1]-c[l+1])/(2*k):0)), c[l]-.12*l/hi]) }
+        list.sort((a,b)=>b[1]-a[1]); list.length=Math.min(list.length,6) }
+      cand.push(list) }
+    let score=[], back=[];                       // the smoothest path through the candidates
+    cand.forEach((list,f)=>{ const now=[], from=[]; for(const [hz,s] of list){ let best=f?-1e9:0, k=0;
+        if(f) cand[f-1].forEach(([p],j)=>{ const v=score[j]-(hz&&p?.9*Math.abs(Math.log2(hz/p)):hz||p?.14:0); if(v>best){ best=v; k=j } });
+        now.push(best+s); from.push(k) } score=now; back.push(from) });
+    const hz=new Float32Array(F); let k=score.indexOf(Math.max(...score)); for(let f=F-1;f>=0;f--){ hz[f]=cand[f][k][0]; k=back[f][k] }
+    return hz }
+
+  function marks(x, sr, hz){                    // one mark on every vocal beat, evenly spaced marks elsewhere
+    const lp=Float32Array.from(x), g=1-Math.exp(-2*Math.PI*900/sr); let y=0, skew=0;
+    for(let i=0;i<lp.length;i++) lp[i]=y+=g*(lp[i]-y); y=0; for(let i=lp.length-1;i>=0;i--){ lp[i]=y+=g*(lp[i]-y); skew+=y*y*y }
+    const up=skew<0?-1:1, at=i=>hz[Math.max(0,Math.min(hz.length-1,Math.round(i/sr*100-1.75)))]||0, out=[], N=Math.round(sr*.005); let i=0, was=0;
+    while(i<x.length){ const f=at(i), T=f?sr/f:N; let p=Math.round(i);
+      if(f){ const a=Math.max(0,Math.round(was?i-.2*T:i)), b=Math.min(x.length-1,Math.round(was?i+.2*T:i+T)); let m=-1e9;
+        for(let j=a;j<=b;j++){ const v=up*lp[j]-(was?Math.abs(j-i)/T*.15*Math.abs(lp[j]):0); if(v>m){ m=v; p=j } } }
+      out.push({p,T,f}); was=f; i=Math.max(p,i-.2*T)+T }
+    return out }
+
+  async function change(x, sr, o){
+    if(!x.length) return x; o={...PLAIN,...o}; const v=VOICES[o.voice]||{}, hz=await pitch(x,sr), M=marks(x,sr,hz); await breathe();
+    const sorted=Array.from(hz).filter(Boolean).sort((a,b)=>a-b), mid=sorted[sorted.length>>1]||150, up=v.to?v.to/mid:1;
+    const size=Math.min(1.3,Math.max(.75,up**.3))*2**(-o.size/30), semis=2**(o.pitch/12), tune=Math.max(v.tune||0,o.tune/100), speed=(v.speed||1)*2**(o.speed/20);
+    const root=Math.round(69+12*Math.log2(mid*up*semis/440)), scale=[0,2,4,7,9,12], out=new Float32Array(Math.round(x.length/speed)+1);
+    let t=0, k=0, wob=0, seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647*2-1;
+    while(t<out.length){
+      const src=t*speed; while(k<M.length-1&&Math.abs(M[k+1].p-src)<=Math.abs(M[k].p-src)) k++;
+      const m=M[k]; let P=m.T, gain=1;
+      if(m.f){ let f=v.robot?Math.min(150,Math.max(85,mid*.8))*semis:m.f*up*semis;
+        if(tune&&!v.robot){ const n=69+12*Math.log2(f/440)-root, oct=Math.floor(n/12), r=n-12*oct, near=scale.reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a); f*=2**((oct*12+near-n)*tune/12) }
+        if(v.old){ wob=.9*wob+.1*rnd(); f*=1+.028*Math.sin(t/sr*2*Math.PI*5.3)+.16*wob; gain=1+.12*Math.sin(t/sr*2*Math.PI*5.3+1)+.1*rnd() }
+        P=sr/Math.min(600,Math.max(50,f)) }
+      const h=m.T/size, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)); gain*=Math.min(1.6,P/h);
+      for(let i=a;i<=b;i++){ const u=(i-t)*size+m.p, j=Math.floor(u); if(j<0||j+1>=x.length) continue; const z=u-j; out[i]+=gain*(.5+.5*Math.cos(Math.PI*(i-t)/h))*(x[j]*(1-z)+x[j+1]*z) }
+      t+=P }
+    await breathe();
+    if(v.old){ let e=0, q=0; for(let i=0;i<out.length;i++){ e+=.002*(Math.abs(out[i])-e); const w=rnd(); out[i]+=(w-q)*e*.22; q=w } shelf(out,sr,3200,-4,true); shelf(out,sr,220,-3) }
+    if(v.robot){ const L=Math.round(sr*.0062), z=new Float32Array(L); for(let i=0;i<out.length;i++){ const w=z[i%L]; z[i%L]=out[i]+.55*w; out[i]=.6*out[i]+.6*w } shelf(out,sr,2500,4,true) }
+    let r0=0, r1=0, top=0; for(const s of x) r0+=s*s; for(const s of out) r1+=s*s; const lev=Math.sqrt((r0/x.length)/((r1/out.length)||1));
+    for(let i=0;i<out.length;i++) out[i]*=lev;
+    shelf(out,sr,170,o.bass); shelf(out,sr,3500,o.bright,true);
+    for(const s of out) top=Math.max(top,Math.abs(s)); if(top>.97) for(let i=0;i<out.length;i++) out[i]*=.97/top;
+    return out }
+  return {VOICES, PLAIN, changed, change, pitch};
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ICON = {
+  rec:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',
+  next:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  bin:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+};
+const FREE = 'other', MAX = 15*60, PART = 180000;   // longest take in seconds; base64 characters per stored part
+const mem = {get(k,d){try{return JSON.parse(localStorage.getItem('vr.'+k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem('vr.'+k,JSON.stringify(v))}catch{}}};
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clock = s => { s=Math.max(0,Math.round(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') };
+
+let scripts = [], freeLines = mem.get('free',[]), takes = [], sent = [];
+let scriptId = mem.get('script',null), lineId = mem.get('line',null), choice = mem.get('choice',{});
+let mode = 'idle';            // idle, asking, live, paused, saving
+let sending = false, loaded = false, notes = {}, uidMe = null, db = null, comments = null, threadId = null;
+let recorder, stream, ctx, analyser, chunks, bars = [], startedAt = 0, before = 0, tick;
+const audio = new Audio(); let audioFor = null, audioUrl = null;
+
+/* Recordings are kept in this browser until they are sent, so a reload never loses one. */
+const store = new Promise(res => { try {
+  const r = indexedDB.open('voice-recorder',1);
+  r.onupgradeneeded = () => r.result.createObjectStore('takes',{keyPath:'id'});
+  r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+} catch { res(null) }});
+const idb = async (how, arg) => { const d = await store; if(!d) return how==='getAll'?[]:false;
+  return new Promise(res => { const t = d.transaction('takes', how==='getAll'?'readonly':'readwrite'), q = t.objectStore('takes')[how](arg);
+    if(how==='getAll'){ q.onsuccess=()=>res(q.result); q.onerror=()=>res([]) } else { t.oncomplete=()=>res(true); t.onerror=t.onabort=()=>res(false) } }) };
+
+/* Where recordings go: Claude (this page as an artifact), a project folder (recorder/serve.mjs), or a download. */
+let dest = window.claude?.use ? 'claude' : 'download';
+const verb = n => { const what = n ? ' '+n+(n>1?' recordings':' recording') : ''; return dest==='claude' ? 'Send'+what+' to Claude' : dest==='project' ? 'Save'+what+' to your project' : 'Download'+what };
+/* A take keeps the voice chosen for it; the recording itself is never altered. */
+const fxOf = t => Voice.changed(t?.fx) ? t.fx : null;
+const stamp = t => { const f=fxOf(t); return t.id+(f ? '-'+[...JSON.stringify(Object.keys(Voice.PLAIN).map(k=>f[k]??Voice.PLAIN[k]))].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36) : '') };
+const isSent = t => sent.some(r=>r.take===stamp(t));
+const isFree = () => scriptId === FREE;
+const lines = () => isFree() ? freeLines : (scripts.find(s=>s.id===scriptId)?.lines || []);
+const line = () => lines().find(l=>l.id===lineId);
+const key = (s,l) => s+'~'+l;
+const takesOf = (s,l) => takes.filter(t=>t.script===s&&t.line===l).sort((a,b)=>a.at-b.at);
+const chosen = (s,l) => { const ts = takesOf(s,l); return ts.find(t=>t.id===choice[key(s,l)]) || ts.at(-1) };
+const sentOf = (s,l) => sent.find(r=>r.script===s&&r.line===l);
+const unsent = () => lines().map(l=>chosen(scriptId,l.id)).filter(t=>t && !isSent(t));
+const busy = () => mode!=='idle' || sending;
+
+function settle(){
+  if(!scripts.some(s=>s.id===scriptId) && scriptId!==FREE){ if(!loaded) return; scriptId = scripts[0]?.id || FREE }
+  if(isFree() && !freeLines.length) freeLines = [{id:uid(),text:''}];
+  if(!line()) lineId = (lines().find(l=>!chosen(scriptId,l.id)&&!sentOf(scriptId,l.id)) || lines()[0])?.id;
+  mem.set('script',scriptId); mem.set('line',lineId);
+}
+
+function draw(){
+  settle();
+  const opts = [...scripts.map(s=>[s.id,s.title||'Untitled script']),[FREE,'Something else']], sel = $('script');
+  if(sel.dataset.v !== JSON.stringify(opts)){ sel.replaceChildren(...opts.map(([v,t])=>new Option(t,v))); sel.dataset.v = JSON.stringify(opts) }
+  sel.value = scriptId; sel.disabled = busy();
+  $('pick').hidden = !scripts.length;
+  const L = line(), all = lines(), i = all.indexOf(L), t = L && chosen(scriptId,L.id), s = L && sentOf(scriptId,L.id);
+  const live = mode==='live';
+  $('stage').className = live ? 'live' : '';
+  $('where').textContent = live ? 'Recording' : mode==='paused' ? 'Paused' : isFree() ? '' : L ? 'Line '+(i+1)+' of '+all.length : '';
+  $('words').hidden = isFree(); $('name').hidden = !isFree();
+  $('words').textContent = L ? L.text : loaded ? '' : 'Loading your script';
+  if(isFree() && document.activeElement!==$('name')) $('name').value = L?.text || '';
+  $('note').textContent = notes[lineId] || notes.all || '';
+  acts(L,t,s);
+  const ts = L ? takesOf(scriptId,L.id) : [];
+  $('takes').replaceChildren();
+  if(ts.length>1 && mode==='idle'){ const g = document.createElement('div'); g.className='seg'; g.setAttribute('role','group'); g.setAttribute('aria-label','Choose which take to send');
+    ts.forEach((x,n)=>{ const b = document.createElement('button'); b.textContent='Take '+(n+1); b.setAttribute('aria-pressed',x===t); b.disabled = sending;
+      b.onclick=()=>{ choice[key(scriptId,lineId)]=x.id; mem.set('choice',choice); quiet(); draw() }; g.append(b) }); $('takes').append(g) }
+  list(all); 
+  $('add').hidden = !isFree(); $('add').disabled = busy(); $('file').disabled = busy() || !L;
+  const n = unsent().length;
+  $('send').disabled = !n || busy();
+  $('send').textContent = sending || verb(n);
+  drawFx(t);
+  $('seek').hidden = mode!=='idle' || !(t||s);
+  paint(); time();
+}
+
+const NAMES = {mine:'My voice',woman:'Woman',man:'Man',oldwoman:'Old woman',oldman:'Old man',robot:'Robot',tune:'Auto-tune'};
+const KNOBS = [['pitch','Pitch',-12,12,1],['size','Depth',-10,10,1],['bass','Bass',-6,12,1],['bright','Brightness',-10,10,1],['tune','Tuning',0,100,10],['speed','Speed',-10,10,1]];
+let open = false, knobTimer;
+$('voices').append(...Object.entries(NAMES).map(([k,n])=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.v=k; b.onclick=()=>setFx({voice:k}); return b }));
+$('knobs').append(...KNOBS.map(([k,n,lo,hi,step])=>{ const l=document.createElement('label'); l.innerHTML='<span></span><output></output><input type="range">'; l.children[0].textContent=n;
+  Object.assign(l.children[2],{min:lo,max:hi,step}); l.children[2].dataset.k=k;
+  l.children[2].oninput=e=>{ show(l,+e.target.value); clearTimeout(knobTimer) }; l.children[2].onchange=e=>{ const v=+e.target.value; knobTimer=setTimeout(()=>setFx({[k]:v}),150) }; return l }));
+const show = (l,v) => { l.children[1].textContent = l.children[2].min<0&&v>0 ? '+'+v : v };
+$('adjust').onclick=()=>{ open=!open; draw() };
+$('reset').onclick=()=>setFx(Voice.PLAIN);
+function drawFx(t){
+  $('fx').hidden = mode!=='idle' || !t; if(!t) return; const f={...Voice.PLAIN,...t.fx};
+  for(const b of $('voices').children){ b.setAttribute('aria-pressed',b.dataset.v===f.voice); b.disabled=!!sending }
+  $('knobs').hidden=!open; $('adjust').setAttribute('aria-expanded',open); $('adjust').textContent=open?'Close':'Adjust';
+  for(const l of $('knobs').children){ const i=l.children[2]; if(i!==document.activeElement||+i.value===f[i.dataset.k]||!t.fx) i.value=f[i.dataset.k]; i.disabled=!!sending; show(l,+i.value) }
+  $('reset').hidden=!KNOBS.some(([k])=>f[k]!==Voice.PLAIN[k]); $('reset').disabled=!!sending }
+async function setFx(o){ const t=chosen(scriptId,lineId); if(!t||busy()) return; clearTimeout(knobTimer);
+  t.fx={...Voice.PLAIN,...t.fx,...o,...(o===Voice.PLAIN&&{voice:t.fx?.voice||'mine'})}; $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() }
+
+function acts(L,t,s){
+  const A = [];
+  if(mode==='live') A.push(['Pause','pause',pause,'quiet'],['Stop','stop',stop]);
+  else if(mode==='paused') A.push(['Continue','rec',resume,'rec'],['Stop','stop',stop]);
+  else if(mode==='asking') A.push(['Opening the microphone','rec',null,'rec']);
+  else if(mode==='saving') A.push(['Saving','stop',null]);
+  else if(t||s){ A.push(audio.paused?['Play','play',play]:['Pause','pause',play],['Record again','rec',record]);
+    if(t && !isSent(t)) A.push(['Delete','bin',remove]);
+    if(lines().indexOf(L) < lines().length-1) A.push(['Next line','next',next]) }
+  else A.push(['Record','rec',record,'rec']);
+  const box = $('acts'), had = box.contains(document.activeElement) ? [...box.children].indexOf(document.activeElement) : -1;
+  box.replaceChildren(...A.map(([text,icon,fn,cls])=>{ const b=document.createElement('button'); b.className=cls||''; b.innerHTML=ICON[icon]; b.append(text); b.onclick=fn; b.disabled=!fn||!L||!!sending; return b }));
+  if(had>-1) (box.children[Math.min(had,box.children.length-1)])?.focus();
+}
+
+function list(all){
+  const ul = $('lines'); ul.hidden = all.length<2;
+  while(ul.children.length>all.length) ul.lastChild.remove();
+  all.forEach((l,i)=>{ let li = ul.children[i];
+    if(!li){ li=document.createElement('li'); li.innerHTML='<button><span></span><span class="st"></span></button>'; ul.append(li) }
+    const b=li.firstChild, t=chosen(scriptId,l.id), s=sentOf(scriptId,l.id);
+    b.children[0].textContent = l.text || 'Recording '+(i+1);
+    b.children[1].textContent = t && !isSent(t) ? clock(t.duration) : s ? 'Sent' : '';
+    b.setAttribute('aria-current',l.id===lineId); b.disabled = busy();
+    b.onclick = () => { go(l.id); $('stage').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}) } });
+}
+function go(id){ quiet(); lineId=id; mem.set('line',id); draw() }
+function next(){ const a=lines(); go(a[a.indexOf(line())+1].id) }
+
+/* Microphone */
+async function record(){
+  if(mode!=='idle') return;
+  quiet(); delete notes.all; delete notes[lineId]; $('said').textContent=''; mode='asking'; draw();
+  try{
+    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw {name:'NotFoundError'};
+    const id = mem.get('mic',''), a = {echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1};
+    if(id) a.deviceId = {ideal:id};
+    stream = await navigator.mediaDevices.getUserMedia({audio:a});
+    ctx = new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume();
+    analyser = ctx.createAnalyser(); analyser.fftSize=2048; ctx.createMediaStreamSource(stream).connect(analyser);
+    const type = ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
+    recorder = new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:160000});
+    chunks=[]; bars=[]; before=0;
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstart = () => { startedAt=performance.now(); mode='live'; draw(); tick=setInterval(meter,60) };
+    recorder.onstop = keep;
+    recorder.start(1000);
+    listMics();
+  }catch(e){
+    release(); mode='idle';
+    notes[lineId] = e.name==='NotFoundError' ? 'No microphone was found. Plug one in, or add an audio file you recorded elsewhere.'
+      : e.name==='NotAllowedError' ? 'The microphone isn’t open yet. If you just pressed Allow, press Record again. If not, open this page at claude.ai in a web browser.'
+      : 'The microphone could not start. Close any other app that is using it, then press Record again.';
+    draw();
+  }
+}
+const spent = () => before + (mode==='live' ? (performance.now()-startedAt)/1000 : 0);
+function meter(){
+  if(mode!=='live') return;
+  const d = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(d);
+  bars.push(d.reduce((m,v)=>Math.max(m,Math.abs(v)),0)); paint(); time();
+  if(spent()>=MAX){ notes[lineId]='That take reached 15 minutes, so it was stopped and kept.'; stop() }
+}
+function pause(){ before=spent(); mode='paused'; recorder.pause(); draw() }
+function resume(){ recorder.resume(); startedAt=performance.now(); mode='live'; draw() }
+function stop(){ if(mode!=='live'&&mode!=='paused') return; before=spent(); mode='saving'; draw(); recorder.stop() }
+function release(){ clearInterval(tick); stream?.getTracks().forEach(t=>t.stop()); if(ctx&&ctx.state!=='closed') ctx.close(); stream=ctx=null }
+async function keep(){
+  const secs = mode==='saving' ? before : spent(); mode='saving'; release();
+  await save(new Blob(chunks,{type:recorder.mimeType}), secs, 'recorded'); chunks=[];
+}
+async function listMics(){ try{
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
+  $('mic').hidden = ds.length<2; $('mics').replaceChildren(...ds.map((d,i)=>new Option(d.label||'Microphone '+(i+1),d.deviceId)));
+  const on = stream?.getAudioTracks()[0]?.getSettings().deviceId; if(on) $('mics').value=on }catch{} }
+$('mics').onchange = e => mem.set('mic',e.target.value);
+
+async function decode(buf){ const c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,48000); return c.decodeAudioData(buf.slice(0)) }
+const peaksOf = d => { const n=160, w=Math.max(1,Math.floor(d.length/n)), out=[]; for(let i=0;i<n;i++){ let m=0; for(let j=i*w,e=Math.min(d.length,j+w);j<e;j++) m=Math.max(m,Math.abs(d[j])); out.push(+m.toFixed(3)) } return out };
+async function save(blob, secs, source){
+  const L=line(), buf=await blob.arrayBuffer(); let peaks=[], max=0;
+  try{ const a=await decode(buf), d=a.getChannelData(0), top=peaksOf(d); secs=a.duration; peaks=top; max=Math.max(...top);
+    if(max<.004) notes[lineId]='No sound was picked up. Check that the right microphone is on, then record again.';
+    else if(max<.05) notes[lineId]='This take is very quiet. Move closer to the microphone and record again.';
+    else if(max>=.995 && source==='recorded') notes[lineId]='This take is too loud in places. Move back a little and record again.';
+  }catch{ if(source==='file'){ mode='idle'; notes[lineId]='That file could not be opened as audio. Try an MP3, M4A or WAV file.'; return draw() } }
+  const t={id:uid(),script:scriptId,line:L.id,at:Date.now(),mime:blob.type||'audio/mpeg',duration:secs||0,peaks,source,buf};
+  takes.push(t); choice[key(scriptId,L.id)]=t.id; mem.set('choice',choice);
+  if(!await idb('put',t)) notes[lineId]=(notes[lineId]||'')+' This browser can’t keep it after you close the page, so send it before you leave.';
+  mode='idle'; draw();
+}
+$('file').onchange = async e => { const f=e.target.files[0]; e.target.value=''; if(!f||!line()) return; quiet(); delete notes[lineId];
+  if(f.size>20*1024*1024){ notes[lineId]='That file is over 20 MB. Send a shorter one.'; return draw() }
+  if(isFree()&&!line().text){ line().text=f.name.replace(/\.[^.]+$/,''); mem.set('free',freeLines) }
+  mode='saving'; draw(); await save(f,0,'file') };
+async function remove(){ const t=chosen(scriptId,lineId); if(!t) return; quiet(); takes=takes.filter(x=>x!==t); delete choice[key(scriptId,lineId)]; mem.set('choice',choice); delete notes[lineId];
+  draw(); await idb('delete',t.id) }
+
+/* Playback. Takes are played as WAV so that the position slider works in every browser. */
+function wav(a){ const d=a.getChannelData(0), v=new DataView(new ArrayBuffer(44+d.length*2)), s=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  s(0,'RIFF'); v.setUint32(4,36+d.length*2,true); s(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,a.sampleRate,true); v.setUint32(28,a.sampleRate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); s(36,'data'); v.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++) v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true); return new Blob([v],{type:'audio/wav'}) }
+const current = () => chosen(scriptId,lineId) || sentOf(scriptId,lineId);
+let made = null;                 // the last take that was played or sent, with its voice applied
+async function sound(t){         // {blob, duration, peaks} as WAV, with the chosen voice
+  const id=stamp(t); if(made?.id===id) return made;
+  let a=await decode(t.buf); const f=fxOf(t); if(f){ const y=await Voice.change(a.getChannelData(0),a.sampleRate,f); a={sampleRate:a.sampleRate,duration:y.length/a.sampleRate,getChannelData:()=>y} }
+  return made={id,blob:wav(a),duration:a.duration,peaks:peaksOf(a.getChannelData(0))} }
+async function ready(){
+  const t=current(); if(!t) return false; const tag=t.buf?stamp(t):t.id; if(audioFor===tag) return true;
+  let b; if(t.buf) try{ b=(await sound(t)).blob }catch(e){ if(fxOf(t)) throw e; b=new Blob([t.buf],{type:t.mime}) }
+  else { const buf=await fetchSent(t); try{ b=wav(await decode(buf)) }catch{ b=new Blob([buf],{type:t.mime}) } }
+  const now=current(); if(!now||(now.buf?stamp(now):now.id)!==tag) return false;
+  if(audioUrl) URL.revokeObjectURL(audioUrl); audioUrl=URL.createObjectURL(b); audio.src=audioUrl; audioFor=tag; return true }
+async function play(){ if(!audio.paused){ audio.pause(); return }
+  const was=lineId; try{ if(await ready() && was===lineId) await audio.play() }catch{ notes[lineId]='This recording could not be played. Try again in a moment.'; draw() } }
+function quiet(){ audio.pause(); if(audioFor){ audioFor=null; audio.removeAttribute('src') } $('seek').value=0 }
+audio.onplay=audio.onpause=()=>draw();
+audio.onended=()=>{ audio.currentTime=0; draw() };
+audio.ontimeupdate=()=>{ if(audio.duration) $('seek').value=audio.currentTime/audio.duration*1000; paint(); time() };
+$('seek').oninput=async e=>{ const v=e.target.value/1000; try{ await ready(); const set=()=>{ audio.currentTime=v*audio.duration; paint(); time() }; audio.duration?set():audio.onloadedmetadata=set }catch{} };
+
+function time(){
+  const L=line(), goal=L?.seconds, t=L&&current(), on=mode==='live'||mode==='paused'||mode==='saving';
+  $('time').textContent = on||mode==='asking' ? clock(spent())+(goal?' of about '+clock(goal):'') : t ? clock(audioFor?audio.currentTime:0)+' of '+clock(audioFor&&audio.duration||t.duration) : goal ? 'About '+clock(goal) : '0:00' }
+function paint(){
+  const c=$('cv'), W=c.clientWidth, H=c.clientHeight, r=devicePixelRatio||1; if(!W) return;
+  if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){ c.width=Math.round(W*r); c.height=Math.round(H*r) }
+  const g=c.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,W,H);
+  const n=Math.floor(W/6), on=mode!=='idle', t=!on&&current(), src=on?bars:(t?.peaks||[]), top=t&&src.length?Math.max(.05,...src):1;
+  g.fillStyle=mode==='live'?'#fff':getComputedStyle(c).color;
+  const at=t&&audioFor&&audio.duration?audio.currentTime/audio.duration:0, x0=(W-n*6+3)/2;
+  for(let i=0;i<n;i++){ let v; if(on){ const k=src.length-n+i; v=k>=0?Math.min(1,Math.sqrt(src[k])):0 } else v=src.length?src[Math.floor(i/n*src.length)]/top:0;
+    const h=Math.max(3,v*(H-8)); g.globalAlpha = on ? (v?1:.35) : t ? (i/n<at||!at?1:.35) : .35; g.beginPath(); g.roundRect?g.roundRect(x0+i*6,(H-h)/2,3,h,1.5):g.rect(x0+i*6,(H-h)/2,3,h); g.fill() }
+}
+const ro=new ResizeObserver(paint); ro.observe($('cv')); new MutationObserver(paint).observe(document.documentElement,{attributes:true});
+
+/* Sending: each recording is stored in this page's private data as small parts, then a header that marks it complete. */
+const b64 = buf => { const u=new Uint8Array(buf); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s) };
+const home = () => db.collection('data/users/'+uidMe);
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+async function put(ref,data){ for(let n=0;;n++) try{ return await ref.set(data) }catch(e){ if(n>4||!['unavailable','resource_exhausted'].includes(e.code)) throw e; await wait(800*2**n+Math.random()*400) } }
+async function fetchSent(r){ if(dest==='project') return (await fetch('api/audio/'+encodeURIComponent(r.file))).arrayBuffer(); let s=''; for(let i=0;i<r.parts;i++){ const d=await home().doc(r.id).collection('parts').doc(String(i)).get(); if(!d.exists) throw Error('missing part'); s+=d.data().data }
+  return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer }
+async function drop(r){ await home().doc(r.id).delete(); for(let i=0;i<r.parts;i++) await home().doc(r.id).collection('parts').doc(String(i)).delete() }
+async function send(){
+  const go=unsent(), script=scriptId, title=isFree()?'Something else':scripts.find(s=>s.id===script).title, all=lines().slice();
+  if(!go.length||busy()) return; quiet(); $('said').textContent=''; $('tell').hidden=true;
+  if(dest!=='claude') return sendOut(go,title,all);
+  if(!db||!uidMe){ $('said').textContent='Sending isn’t available here yet. Your recordings are safe on this device. Check that you are signed in to claude.ai, then reload.'; return }
+  const anchor = comments?.anchorFor($('send')).catch(()=>null); let done=0;
+  try{ for(const t of go){ sending='Sending '+(done+1)+' of '+go.length; draw();
+      const f=fxOf(t), w=f&&await sound(t), buf=w?await w.blob.arrayBuffer():t.buf; if(buf.byteLength>20*1024*1024) throw {code:'too_long'};
+      const L=all.find(l=>l.id===t.line), s=b64(buf), parts=Math.ceil(s.length/PART), id=script+'~'+t.line+'~'+stamp(t);
+      for(let i=0;i<parts;i++) await put(home().doc(id).collection('parts').doc(String(i)),{data:s.slice(i*PART,(i+1)*PART)});
+      const old=sent.filter(r=>r.script===script&&r.line===t.line&&r.id!==id);
+      const head={script,scriptTitle:title,line:t.line,order:all.indexOf(L)+1,text:L.text||'Recording '+(all.indexOf(L)+1),take:stamp(t),mime:w?'audio/wav':t.mime,duration:+(w||t).duration.toFixed(2),bytes:buf.byteLength,parts,peaks:(w||t).peaks,source:t.source,...(f&&{voice:f}),sentAt:new Date().toISOString()};
+      await put(home().doc(id),head); sent=[...sent.filter(r=>r.id!==id&&!old.includes(r)),{...head,id}]; done++;
+      for(const r of old) await drop(r).catch(()=>{}) }
+  }catch(e){ sending=false; draw(); $('said').textContent=(done?done+' of '+go.length+' sent. ':'')+(e.code==='too_long'?'A recording with a changed voice can be up to 3 and a half minutes long. Record it in shorter pieces.':e.code==='quota_exceeded'?'The recorder is full. Ask Claude to clear old recordings, then send again.':'The rest could not be sent. They are safe on this device, so try again in a moment.'); return }
+  const left=all.filter(l=>!sentOf(script,l.id)).length;
+  const text=done+(done>1?' recordings':' recording')+' sent from the voice recorder for “'+title+'”.'+(!isFree()&&left?' '+left+' still to record.':isFree()?'':' Every line is recorded.');
+  const can = await Promise.resolve(comments?.canSendToClaude()).catch(()=>null)==='available', told = can && await tell(text, await anchor);
+  sending=false; draw();
+  $('said').textContent = told ? 'Sent. Claude has been told.' : can ? 'Sent. Claude hasn’t been told yet.' : 'Sent. Now tell Claude in your chat: “My recordings are in”.';
+  $('tell').hidden = told || !can;       // a fresh press, for when the upload took too long for the first one to count
+  $('tell').onclick = async()=>{ const ok=await tell(text, await comments.anchorFor($('tell')).catch(()=>null)); $('tell').hidden=true; $('said').textContent = ok ? 'Claude has been told.' : 'Tell Claude in your chat: “My recordings are in”.' };
+}
+async function tell(text,a){ try{ if(!threadId&&!a) return false; const r=await comments.sendToClaude(threadId?{threadId,text}:{anchor:a,text}); threadId=r.threadId; return true }catch{ return false } }
+async function sendOut(go,title,all){
+  let done=0;
+  try{ for(const t of go){ sending=(dest==='project'?'Saving ':'Preparing ')+(done+1)+' of '+go.length; draw();
+      const w=await sound(t), L=all.find(l=>l.id===t.line), order=all.indexOf(L)+1, text=L.text||'Recording '+order;
+      const head={id:t.script+'~'+t.line,script:t.script,scriptTitle:title,line:t.line,order,text,take:stamp(t),mime:'audio/wav',duration:+w.duration.toFixed(2),peaks:w.peaks,source:t.source,...(fxOf(t)&&{voice:fxOf(t)}),sentAt:new Date().toISOString()};
+      if(dest==='project'){ const q=await fetch('api/recordings',{method:'POST',body:new Blob([JSON.stringify(head)+'\n',w.blob])}); if(!q.ok) throw Error(); Object.assign(head,await q.json()) }
+      else { const a=document.createElement('a'); a.href=URL.createObjectURL(w.blob); a.download=String(order).padStart(2,'0')+'-'+(text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40).replace(/^-+|-+$/g,'')||'recording')+'.wav'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); await wait(300) }
+      sent=[...sent.filter(r=>r.id!==head.id),head]; done++ }
+    if(dest==='project') await fetch('api/done',{method:'POST'});
+  }catch{ sending=false; draw(); $('said').textContent=(done?done+' of '+go.length+' saved. ':'')+'The rest could not be saved. They are safe in this browser. Ask your assistant to open the recorder again.'; return }
+  sending=false; draw(); $('said').textContent = dest==='project' ? 'Saved. Go back to your chat to carry on.' : 'Downloaded.';
+}
+$('send').onclick=send;
+
+$('script').onchange=e=>{ quiet(); scriptId=e.target.value; lineId=null; $('said').textContent=''; draw() };
+$('name').oninput=e=>{ const L=line(); if(L){ L.text=e.target.value; mem.set('free',freeLines); list(lines()) } };
+$('add').onclick=()=>{ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id); $('name').focus() };
+addEventListener('beforeunload',e=>{ if(mode==='live'||mode==='paused'||sending) e.preventDefault() });
+
+(async()=>{
+  takes = await idb('getAll'); draw();
+  if(dest==='download' && ['localhost','127.0.0.1'].includes(location.hostname)) try{ const q=await fetch('api/session'); if(q.ok){ const d=await q.json(); if(d.app==='na-my-voice'){ dest='project'; scripts=d.scripts; sent=d.recordings } } }catch{}
+  if(dest!=='claude'){ loaded=true; return draw() }
+  const use = n => window.claude?.use ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
+  use('comments').then(c=>comments=c);
+  const late=setTimeout(()=>{ loaded=true; if(!scripts.length) notes.all='Your scripts could not be loaded. You can still record here.'; draw() },12000);
+  const ok=()=>{ clearTimeout(late); loaded=true; delete notes.all };
+  let user; [db,user]=await Promise.all([use('db'),use('user')]);
+  if(!db){ ok(); return draw() }
+  db.collection('scripts').onSnapshot(q=>{ if(!q.empty||!q.metadata.fromCache) ok();
+    scripts=q.docs.map(d=>({id:d.id,...d.data()})).filter(s=>Array.isArray(s.lines)&&s.lines.length&&!s.archived).sort((a,b)=>(b.added||'').localeCompare(a.added||'')); if(mode==='idle') draw() },()=>{ ok(); draw() });
+  uidMe = await user?.id();
+  if(uidMe) home().onSnapshot(q=>{ if(sending) return; sent=q.docs.filter(d=>d.data().parts).map(d=>({...d.data(),id:d.id})); if(mode==='idle') draw() },()=>{});
+})();
+}
+</script>
+</body>
+</html>
