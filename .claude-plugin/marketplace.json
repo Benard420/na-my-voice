@@ -1,5 +1,14 @@
 {
   "name": "sandra-benard-studio",
-  "owner": { "name": "Sandra Benard" },
-  "plugins": [{ "name": "na-my-voice", "source": "./", "description": "Record your own voice and accent, change how it sounds, and hand the audio to your AI assistant." }]
+  "description": "Free, open source tools for designers and makers, by Sandra Benard Studio.",
+  "owner": {
+    "name": "Sandra Benard"
+  },
+  "plugins": [
+    {
+      "name": "na-my-voice",
+      "source": "./",
+      "description": "Record your own voice and accent, change how it sounds, and hand the audio to your AI assistant."
+    }
+  ]
 }

@@ -36,7 +36,7 @@ Copy the folder `skills/na-my-voice` into `~/.agents/skills/`, restart, and ask 
 
 **No assistant**
 
-Open [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) in your browser. Press Download when you are happy with a take. Your recording stays on your device.
+Open [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) in your browser. Press Download when you are happy with a take. Your recording stays on your device. To open it with your own script, put the lines in the link: `#title=My+advert&line=First+line&line=Second+line`.
 
 ## Where the microphone works
 
@@ -70,11 +70,14 @@ It finds the pitch of your voice, cuts the speech into one piece per vocal beat,
 
 ## Working on it
 
+`directory/` is the edition for Claude's plugin directory, which accepts only text and pictures. Its skill opens the web page with the script in the link, instead of carrying the recorder.
+
 `skills/na-my-voice/recorder/index.html` is the whole page, with no build step. The web page is that same file on the `gh-pages` branch, next to `assets/preview.png`. The tests need [Playwright](https://playwright.dev):
 
 ```
 node tests/recorder.test.js
 node tests/voice.test.js
+node tests/link.test.js
 ```
 
 ## Similar projects
