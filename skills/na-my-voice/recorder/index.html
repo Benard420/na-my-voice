@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Na My Voice recorder</title>
+<meta name="description" content="Record your own voice, in your own accent, change how it sounds, and use it with Claude, Codex or anything you make. Free and open source.">
+<meta property="og:title" content="Na My Voice">
+<meta property="og:description" content="Record your own voice, in your own accent, change how it sounds, and use it with Claude, Codex or anything you make. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://benard420.github.io/na-my-voice/">
+<meta property="og:image" content="https://benard420.github.io/na-my-voice/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Na My Voice: your voice, your accent, in anything you make. Free.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23c22a1d'/%3E%3Cpath d='M14 17v30M23 18v9M32 27.5v9M41 37v9M50 17v30' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A voice recorder that sends recordings to Claude. A person reads a script one line at a time, or records anything else, with record, pause, resume, stop, play back and record again, changes how the voice sounds if wanted (woman, man, old woman, old man, robot, auto-tune, pitch, bass, speed), then sends the chosen takes to Claude. The recording area turns solid red while the microphone is live. Also called a voiceover booth, voice memo or narration recorder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
@@ -106,7 +117,7 @@ footer a{color:inherit;display:inline-block;padding:12px}
     <label class="file"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Add an audio file<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac"></label>
   </div>
   <label id="mic" hidden>Microphone<select id="mics"></select></label>
-  <footer><a href="https://www.sandrabenard.com">Ideated and built by Sandra Benard Studio</a></footer>
+  <footer><a id="get" href="https://github.com/Benard420/na-my-voice" hidden>Use it with Claude or Codex</a> <a href="https://www.sandrabenard.com">Ideated and built by Sandra Benard Studio</a></footer>
 </main>
 <div id="bar"><p id="said" role="status"></p><button id="tell" hidden>Tell Claude</button><button id="send" disabled>Send to Claude</button></div>
 
@@ -479,6 +490,7 @@ addEventListener('beforeunload',e=>{ if(mode==='live'||mode==='paused'||sending)
 (async()=>{
   takes = await idb('getAll'); draw();
   if(dest==='download' && ['localhost','127.0.0.1'].includes(location.hostname)) try{ const q=await fetch('api/session'); if(q.ok){ const d=await q.json(); if(d.app==='na-my-voice'){ dest='project'; scripts=d.scripts; sent=d.recordings } } }catch{}
+  $('get').hidden = dest!=='download';
   if(dest!=='claude'){ loaded=true; return draw() }
   const use = n => window.claude?.use ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
   use('comments').then(c=>comments=c);

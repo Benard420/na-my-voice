@@ -4,6 +4,8 @@
 
 Record your own voice, in your own accent, and hand it to your AI assistant for videos, ads, animations, motion and designs. "Na my voice" is Nigerian Pidgin for "it's my voice".
 
+**[Try it in your browser](https://benard420.github.io/na-my-voice/)**
+
 AI voices cost credits, and few of them sound like where you are from. If you can speak the line, you don't need them. Na My Voice is free, open source, and runs on your own device.
 
 ![The recorder with a script line, voice choices and sliders](assets/screenshot.png)
@@ -34,7 +36,7 @@ Copy the folder `skills/na-my-voice` into `~/.agents/skills/`, restart, and ask 
 
 **No assistant**
 
-Download [`skills/na-my-voice/recorder/index.html`](skills/na-my-voice/recorder/index.html) and open it in Chrome. Press Download when you are happy with a take.
+Open [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) in your browser. Press Download when you are happy with a take. Your recording stays on your device.
 
 ## Where the microphone works
 
@@ -42,6 +44,7 @@ Download [`skills/na-my-voice/recorder/index.html`](skills/na-my-voice/recorder/
 |---|---|---|
 | Claude Code or Codex on your computer | A page at `localhost` | Yes |
 | Claude chat, at claude.ai in a browser | A private artifact in your account | Yes |
+| The web page, in a browser on a computer or phone | [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) | Yes |
 | Claude phone apps | The same artifact | No. Use "Add an audio file" with a voice note |
 
 On your computer it needs [Node](https://nodejs.org) 18 or newer. There is nothing else to install.
@@ -67,7 +70,7 @@ It finds the pitch of your voice, cuts the speech into one piece per vocal beat,
 
 ## Working on it
 
-`skills/na-my-voice/recorder/index.html` is the whole page, with no build step. The tests need [Playwright](https://playwright.dev):
+`skills/na-my-voice/recorder/index.html` is the whole page, with no build step. The web page is that same file on the `gh-pages` branch, next to `assets/preview.png`. The tests need [Playwright](https://playwright.dev):
 
 ```
 node tests/recorder.test.js
