@@ -487,9 +487,19 @@ $('name').oninput=e=>{ const L=line(); if(L){ L.text=e.target.value; mem.set('fr
 $('add').onclick=()=>{ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id); $('name').focus() };
 addEventListener('beforeunload',e=>{ if(mode==='live'||mode==='paused'||sending) e.preventDefault() });
 
+/* A script can come in the link itself: #title=My+advert&line=4|First+line&line=Second+line (4 is its seconds). The part after # never leaves the browser. */
+function fromLink(){
+  const q=new URLSearchParams(location.hash.slice(1)), seen={}, h=t=>[...t].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7).toString(36);
+  const ls=q.getAll('line').slice(0,200).map(v=>{ const [,sec,text]=v.trim().match(/^(?:(\d+(?:\.\d+)?)\|)?([^]*)$/); const id=h(text.trim()); seen[id]=(seen[id]||0)+1;
+    return {id:id+(seen[id]>1?'-'+seen[id]:''),text:text.trim(),...(+sec&&{seconds:+sec})} }).filter(l=>l.text);
+  if(!ls.length) return; const title=q.get('title')?.trim()||'Your script'; scripts=[{id:'link-'+h(title),title,lines:ls}]; scriptId=scripts[0].id; lineId=null;
+}
+addEventListener('hashchange',()=>{ if(dest==='download'&&!busy()){ quiet(); fromLink(); draw() } });
+
 (async()=>{
   takes = await idb('getAll'); draw();
   if(dest==='download' && ['localhost','127.0.0.1'].includes(location.hostname)) try{ const q=await fetch('api/session'); if(q.ok){ const d=await q.json(); if(d.app==='na-my-voice'){ dest='project'; scripts=d.scripts; sent=d.recordings } } }catch{}
+  if(dest==='download') fromLink();
   $('get').hidden = dest!=='download';
   if(dest!=='claude'){ loaded=true; return draw() }
   const use = n => window.claude?.use ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
