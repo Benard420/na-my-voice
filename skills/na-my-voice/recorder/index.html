@@ -158,11 +158,11 @@ footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-off
 <footer><label id="mic" hidden>Microphone<select id="mics"></select></label> <a id="get" href="https://github.com/Benard420/na-my-voice" hidden>Use it with Claude or Codex</a> <a href="https://www.sandrabenard.com">Ideated and built by Sandra Benard Studio</a></footer>
 
 <script id="engine">
-/* Changes a voice on this device: finds the pitch, cuts the speech into one small piece per vocal beat,
-   then lays the pieces back at a new pitch, size and speed (PSOLA). No AI model and nothing is uploaded. */
+/* Changes a voice on this device: finds the pitch, then rebuilds the voiced sound from the shape of the
+   mouth at a new pitch, head size and speed, and keeps the consonants as spoken. No AI model and nothing is uploaded. */
 const Voice = (() => {
   // `to` is a typical pitch in Hz for that kind of voice, so the change depends on how the speaker already sounds.
-  const VOICES = { mine:{}, woman:{to:205}, man:{to:108}, oldwoman:{to:178,old:1,speed:.9}, oldman:{to:128,old:1,speed:.88}, robot:{robot:1}, tune:{tune:1} };
+  const VOICES = { mine:{}, woman:{to:262,lift:1.22,head:1.9,range:1.2,bass:-5,bright:2}, man:{to:84,head:-.75,range:.85,bass:4}, oldwoman:{to:182,head:.8,range:1.1,old:1,speed:.88,breath:.45}, oldman:{to:138,head:-.05,range:1.15,old:1,speed:.86,breath:.4}, robot:{robot:1}, tune:{tune:1,range:1.4,bass:-2,bright:4} };
   const PLAIN = {voice:'mine',pitch:0,size:0,bass:0,bright:0,tune:0,speed:0};
   const changed = o => !!o && Object.keys(PLAIN).some(k => (o[k] ?? PLAIN[k]) !== PLAIN[k]);
   const breathe = () => new Promise(r => setTimeout(r));
@@ -202,25 +202,95 @@ const Voice = (() => {
       out.push({p,T,f}); was=f; i=Math.max(p,i-.2*T)+T }
     return out }
 
-  async function change(x, sr, o){
-    if(!x.length) return x; o={...PLAIN,...o}; const v=VOICES[o.voice]||{}, hz=await pitch(x,sr), M=marks(x,sr,hz); await breathe();
-    const sorted=Array.from(hz).filter(Boolean).sort((a,b)=>a-b), mid=sorted[sorted.length>>1]||150, up=v.to?v.to/mid:1;
-    const size=Math.min(1.3,Math.max(.75,up**.3))*2**(-o.size/30), semis=2**(o.pitch/12), tune=Math.max(v.tune||0,o.tune/100), speed=(v.speed||1)*2**(o.speed/20);
-    const root=Math.round(69+12*Math.log2(mid*up*semis/440)), scale=[0,2,4,7,9,12], out=new Float32Array(Math.round(x.length/speed)+1);
-    let t=0, k=0, wob=0, seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647*2-1;
+  function fft(re, im, inv){                    // in place, length a power of two
+    const n=re.length; let t=fft['t'+n]; if(!t){ t=fft['t'+n]={c:new Float64Array(n/2),s:new Float64Array(n/2)}; for(let i=0;i<n/2;i++){ t.c[i]=Math.cos(2*Math.PI*i/n); t.s[i]=Math.sin(2*Math.PI*i/n) } }
+    for(let i=1,j=0;i<n;i++){ let b=n>>1; for(;j&b;b>>=1) j^=b; j^=b; if(i<j){ let x=re[i]; re[i]=re[j]; re[j]=x; x=im[i]; im[i]=im[j]; im[j]=x } }
+    for(let len=2;len<=n;len<<=1){ const h=len>>1, st=n/len; for(let i=0;i<n;i+=len) for(let k=0;k<h;k++){ const c=t.c[k*st], q=inv?t.s[k*st]:-t.s[k*st], a=i+k, b=a+h, x=re[b]*c-im[b]*q, y=re[b]*q+im[b]*c; re[b]=re[a]-x; im[b]=im[a]-y; re[a]+=x; im[a]+=y } }
+    if(inv) for(let i=0;i<n;i++){ re[i]/=n; im[i]/=n } }
+
+  // The shape the mouth gives the sound at one vocal beat, with the pitch taken out (after CheapTrick, M. Morise 2015).
+  function mouth(x, m, sr, N){
+    const re=new Float64Array(N), im=new Float64Array(N), h=Math.min(N/2-1,Math.round(1.5*m.T)), f0=sr/m.T; let e=0;
+    for(let i=-h;i<=h;i++){ const w=.5+.5*Math.cos(Math.PI*i/h), v=(x[m.p+i]||0)*w; re[(i+N)%N]=v; e+=w*w }
+    fft(re,im); const H=N/2, P=new Float64Array(N), C=new Float64Array(2*N+1), w=Math.max(1,f0*2/3/sr*N);
+    for(let k=0;k<=H;k++) P[k]=(re[k]*re[k]+im[k]*im[k])/e; for(let k=1;k<H;k++) P[N-k]=P[k];
+    const low=Math.round(f0/sr*N); for(let k=0;k<low/2;k++) P[k]=P[N-k||0]=Math.max(P[k],P[low-k]||0);
+    for(let k=0;k<2*N;k++) C[k+1]=C[k]+P[k%N];                // running sum, centred on 0 Hz
+    const at=u=>{ const j=Math.floor(u); return C[j]+(C[j+1]-C[j])*(u-j) };
+    for(let k=0;k<N;k++){ const c=(k<=H?k:k-N)+N+.5; re[k]=Math.log((at(c+w/2)-at(c-w/2))/w+1e-12); im[k]=0 }
+    fft(re,im,true);
+    for(let q=0;q<N;q++){ const s=(q<=H?q:N-q)/sr*f0, k=s?Math.sin(Math.PI*s)/(Math.PI*s):1; re[q]*=k*(1.3-.3*Math.cos(2*Math.PI*s)); im[q]=0 }
+    fft(re,im); return Float32Array.from(re.subarray(0,H+1)) }              // log power
+
+  // How much of each band repeats from beat to beat; the rest is breath.
+  function steadiness(x, sr, M){
+    const cut=[1200,3200,6500], lows=cut.map(hz=>{ let y=x; for(let r=0;r<2;r++){ const g=1-Math.exp(-2*Math.PI*hz/sr), z=new Float32Array(x.length); let a=0; for(let i=0;i<x.length;i++) z[i]=a+=g*(y[i]-a); a=0; for(let i=x.length-1;i>=0;i--) z[i]=a+=g*(z[i]-a); y=z } return y });
+    const band=(b,i)=>(b<3?lows[b][i]:x[i])-(b?lows[b-1][i]:0);
+    const raw=M.map((m,k)=>{ if(!m.f) return null; return [0,1,2,3].map(b=>{ let best=0; for(const n of [M[k+1],M[k-1]]){ if(!n||!n.f) continue; const h=Math.round(m.T*.5), D=b>1?3:2;
+        for(let d=-D;d<=D;d++){ let ab=0,aa=1e-12,bb=1e-12; for(let i=-h;i<h;i+=1){ const p=m.p+i, q=n.p+i+d; if(p<0||q<0||p>=x.length||q>=x.length) continue; const u=band(b,p), v=band(b,q); ab+=u*v; aa+=u*u; bb+=v*v } best=Math.max(best,ab/Math.sqrt(aa*bb)) } } return Math.min(1,Math.max(0,best)) }) });
+    return raw.map((r,k)=>r&&r.map((v,b)=>{ let s=0,n=0; for(let j=k-2;j<=k+2;j++) if(raw[j]){ s+=raw[j][b]; n++ } return s/n })) }
+
+  const note=(scale,d)=>12*Math.floor(d/5)+scale[(d%5+5)%5];
+
+  // Rebuilds the voiced sound from its mouth shape at a new pitch, keeps the speaker's own consonants.
+  async function rebuild(x, sr, M, o){
+    const {up, size, range, mid, speed, old, tune, root, breath, harm=0, clear=0}=o, N=sr>50000?4096:2048, H=N/2, out=new Float32Array(Math.round(x.length/speed)+1), st=steadiness(x,sr,M), shape=new Map(), scale=[0,2,4,7,9];
+    let seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647*2-1;
+    const env=k=>{ let e=shape.get(k); if(!e){ e=mouth(x,M[k],sr,N); shape.set(k,e); if(shape.size>12) shape.delete(shape.keys().next().value) } return e };
+    let t=0, k=0, wob=0, held=null, since=0, turn=Date.now(); if(!M.length) return out;
     while(t<out.length){
+      if(Date.now()-turn>40){ await breathe(); turn=Date.now() }
       const src=t*speed; while(k<M.length-1&&Math.abs(M[k+1].p-src)<=Math.abs(M[k].p-src)) k++;
-      const m=M[k]; let P=m.T, gain=1;
-      if(m.f){ let f=v.robot?Math.min(150,Math.max(85,mid*.8))*semis:m.f*up*semis;
-        if(tune&&!v.robot){ const n=69+12*Math.log2(f/440)-root, oct=Math.floor(n/12), r=n-12*oct, near=scale.reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a); f*=2**((oct*12+near-n)*tune/12) }
-        if(v.old){ wob=.9*wob+.1*rnd(); f*=1+.028*Math.sin(t/sr*2*Math.PI*5.3)+.16*wob; gain=1+.12*Math.sin(t/sr*2*Math.PI*5.3+1)+.1*rnd() }
-        P=sr/Math.min(600,Math.max(50,f)) }
-      const h=m.T/size, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)); gain*=Math.min(1.6,P/h);
+      const m=M[k];
+      if(!m.f){ const h=m.T/Math.sqrt(size), a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)); held=null;
+        for(let i=a;i<=b;i++){ const u=(i-t)*Math.sqrt(size)+m.p, j=Math.floor(u); if(j<0||j+1>=x.length) continue; const z=u-j; out[i]+=(.5+.5*Math.cos(Math.PI*(i-t)/h))*(x[j]*(1-z)+x[j+1]*z) }
+        t+=m.T; continue }
+      let f=mid*up*(m.f/mid)**range;
+      if(tune){ const n=69+12*Math.log2(f/440)-root;       // snaps to a note at once and stays on it, like a sung line
+        if(held===null||(Math.abs(n-note(scale,held))>1.1&&t-since>.1*sr)){ let best=0; for(let d=-15;d<=15;d++) if(Math.abs(note(scale,d)-n)<Math.abs(note(scale,best)-n)) best=d; held=best; since=t }
+        f=f**(1-tune)*(440*2**((note(scale,held+harm)+root-69)/12))**tune }
+      if(old){ wob=.9*wob+.1*rnd(); f*=1+.03*Math.sin(t/sr*2*Math.PI*5.1)+.12*wob }
+      f=Math.min(700,Math.max(50,f)); const P=sr/f;
+      // mouth shape between this beat and the next, moved up or down for a smaller or larger head
+      const nx=M[k+1]; let z=nx&&nx.f&&nx.p>m.p?Math.min(1,Math.max(0,(src-m.p)/(nx.p-m.p))):0; 
+      const A=env(k), B=z?env(k+1):A, re=new Float64Array(N), im=new Float64Array(N), L=new Float64Array(H+1);
+      for(let i=0;i<=H;i++){ let u=i/size; if(i>.55*H) u=i-(.55*H-.55*H/size)*Math.max(0,(H-i)/(.45*H)); u=Math.min(H-1e-3,Math.max(0,u)); const j=Math.floor(u), g=u-j, a=A[j]+(A[j+1]-A[j])*g; L[i]=z?a+(B[j]+(B[j+1]-B[j])*g-a)*z:a }
+      for(let i=0;i<N;i++) re[i]=L[i<=H?i:N-i]/2; fft(re,im,true);         // smallest delay that gives this shape
+      for(let i=0;i<N;i++){ re[i]*=i===0||i===H?1:i<H?2:0; im[i]=0 } fft(re,im);
+      const S=st[k]||[1,1,.6,.3], voiced=new Float64Array(H+1);
+      for(let i=0;i<=H;i++){ const hz=i/H*sr/2, c=[500,2200,4800,9000]; let b=0; while(b<3&&hz>c[b+1]) b++; const g=b<3?Math.min(1,Math.max(0,(hz-c[b])/(c[b+1]-c[b]))):0, v=S[b]*(1-g)+(b<3?S[b+1]:S[3])*g; voiced[i]=Math.min(1,Math.max(clear||.12,v*v*(1-breath*Math.min(1,hz/3500)))) }
+      const nr=new Float64Array(N), ni=new Float64Array(N), len=Math.min(N>>1,Math.round(P)); let mean=0; for(let i=0;i<len;i++){ nr[i]=Math.sqrt(-2*Math.log((rnd()+1)/2+1e-9))*Math.cos(Math.PI*rnd()); mean+=nr[i] } for(let i=0;i<len;i++) nr[i]-=mean/len; fft(nr,ni);
+      const start=Math.floor(t), frac=t-start, amp=Math.sqrt(P);
+      for(let i=0;i<=H;i++){ const g=Math.exp(re[i]), hz=i/H*sr/2, cut=Math.min(1,(hz/70)**2), hr=g*Math.cos(im[i])*cut, hi=g*Math.sin(im[i])*cut, d=-2*Math.PI*i*frac/N, pv=amp*Math.sqrt(voiced[i]), pn=Math.sqrt(1-voiced[i]);
+        const er=pv*Math.cos(d)+pn*nr[i], ei=pv*Math.sin(d)+pn*ni[i]; re[i]=hr*er-hi*ei; im[i]=hr*ei+hi*er }
+      im[0]=im[H]=0; for(let i=1;i<H;i++){ re[N-i]=re[i]; im[N-i]=-im[i] } fft(re,im,true);
+      const end=Math.min(H,out.length-start), gain=old?1+.12*Math.sin(t/sr*2*Math.PI*5.1+1)+.08*rnd():1; for(let i=0;i<end;i++) out[start+i]+=gain*re[i]*(i>H*.75?(H-i)/(H*.25):1);
+      t+=P }
+    return out }
+
+  // Robot: every vocal beat laid back on one note, through a short metal echo.
+  function robot(x, sr, M, f, size, speed){
+    const out=new Float32Array(Math.round(x.length/speed)+1); let t=0, k=0;
+    while(t<out.length){ const src=t*speed; while(k<M.length-1&&Math.abs(M[k+1].p-src)<=Math.abs(M[k].p-src)) k++;
+      const m=M[k], P=m.f?sr/Math.min(600,Math.max(50,f)):m.T, h=m.T/size, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)), gain=Math.min(1.6,P/h);
       for(let i=a;i<=b;i++){ const u=(i-t)*size+m.p, j=Math.floor(u); if(j<0||j+1>=x.length) continue; const z=u-j; out[i]+=gain*(.5+.5*Math.cos(Math.PI*(i-t)/h))*(x[j]*(1-z)+x[j+1]*z) }
       t+=P }
-    await breathe();
-    if(v.old){ let e=0, q=0; for(let i=0;i<out.length;i++){ e+=.002*(Math.abs(out[i])-e); const w=rnd(); out[i]+=(w-q)*e*.22; q=w } shelf(out,sr,3200,-4,true); shelf(out,sr,220,-3) }
-    if(v.robot){ const L=Math.round(sr*.0062), z=new Float32Array(L); for(let i=0;i<out.length;i++){ const w=z[i%L]; z[i%L]=out[i]+.55*w; out[i]=.6*out[i]+.6*w } shelf(out,sr,2500,4,true) }
+    const L=Math.round(sr*.0062), z=new Float32Array(L); for(let i=0;i<out.length;i++){ const w=z[i%L]; z[i%L]=out[i]+.55*w; out[i]=.6*out[i]+.6*w } shelf(out,sr,2500,4,true);
+    return out }
+
+  async function change(x, sr, o){
+    if(!x.length) return x; o={...PLAIN,...o}; const v=VOICES[o.voice]||{}, hz=await pitch(x,sr), M=marks(x,sr,hz); await breathe();
+    const sorted=Array.from(hz).filter(Boolean).sort((a,b)=>a-b), mid=sorted[sorted.length>>1]||150, semis=2**(o.pitch/12), speed=(v.speed||1)*2**(o.speed/20), tune=Math.max(v.tune||0,o.tune/100);
+    // The head size follows the voice asked for: a typical man is near 115 Hz, a typical woman near 205 Hz with a mouth about a sixth shorter.
+    const own=Math.min(1,Math.max(0,Math.log2(mid/115)/Math.log2(205/115))), up=v.to?Math.max(v.to/mid,v.lift||0):1;
+    const size=Math.min(1.35,Math.max(.72,v.to?1.17**(v.head-own):1))*2**(-o.size/30), root=Math.round(69+12*Math.log2(mid*up*semis/440));
+    const same=!v.to&&!v.robot&&!tune&&size===1&&speed===1&&semis===1, how={up:up*semis,size,range:v.range||1,mid,speed,old:v.old,tune,root,breath:v.breath||0,clear:v.tune?.6:0};
+    let out=same?Float32Array.from(x):v.robot?robot(x,sr,M,Math.min(150,Math.max(85,mid*.8))*semis,size,speed):await rebuild(x,sr,M,how);
+    if(v.tune){                                  // two more singers on the notes above and below, and a short echo
+      const hi=await rebuild(x,sr,M,{...how,harm:2,size:size*1.03}), lo=await rebuild(x,sr,M,{...how,harm:-2,size:size*.98}), a=Math.round(sr*.013), b=Math.round(sr*.019), e=Math.round(sr*.12);
+      const dry=out; out=new Float32Array(dry.length); for(let i=0;i<out.length;i++) out[i]=dry[i]+.34*(hi[i-a]||0)+.26*(lo[i-b]||0)+.16*(out[i-e]||0) }
+    if(v.bass) shelf(out,sr,200,v.bass); if(v.bright) shelf(out,sr,3000,v.bright,true);
+    if(v.old) shelf(out,sr,4200,-5,true);
     let r0=0, r1=0, top=0; for(const s of x) r0+=s*s; for(const s of out) r1+=s*s; const lev=Math.sqrt((r0/x.length)/((r1/out.length)||1));
     for(let i=0;i<out.length;i++) out[i]*=lev;
     shelf(out,sr,170,o.bass); shelf(out,sr,3500,o.bright,true);

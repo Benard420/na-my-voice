@@ -1,7 +1,7 @@
 {
   "name": "na-my-voice",
   "displayName": "Na My Voice",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Record your own voice and accent, change how it sounds, and hand the audio to your AI assistant for videos, ads, animations and designs. Free, with no AI voice credits.",
   "author": { "name": "Sandra Benard", "url": "https://www.sandrabenard.com" },
   "license": "MIT",

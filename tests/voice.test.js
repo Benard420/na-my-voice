@@ -16,10 +16,11 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
   for (const hz of [110, 210]) {
     const x = speech(hz), as = async o => middle(await Voice.pitch(await Voice.change(x, sr, o), sr));
     near(middle(await Voice.pitch(x, sr)), hz, .06, 'pitch found');
-    near(await as({ voice: 'woman' }), 205, .08, 'woman from ' + hz); near(await as({ voice: 'man' }), 108, .08, 'man from ' + hz);
+    near(await as({ voice: 'woman' }), 262, .08, 'woman from ' + hz); near(await as({ voice: 'man' }), 84, .08, 'man from ' + hz);
     near(await as({ pitch: 5 }), hz * 2 ** (5 / 12), .08, 'pitch up'); near(await as({ size: 6 }), hz, .06, 'depth leaves the pitch alone');
     const robot = Array.from(await Voice.pitch(await Voice.change(x, sr, { voice: 'robot' }), sr)).filter(Boolean), m = middle(robot);
     assert(robot.filter(h => Math.abs(h / m - 1) < .03).length / robot.length > .8, 'robot holds one note');
+    const sung = Array.from(await Voice.pitch(await Voice.change(x, sr, { voice: 'tune' }), sr)).filter(Boolean); assert(sung.length > 50, 'auto-tune still has a voice');
     const slow = await Voice.change(x, sr, { speed: -10 }); near(slow.length / x.length, Math.SQRT2, .01, 'slower');
     for (const v of Object.keys(Voice.VOICES)) { const y = await Voice.change(x, sr, { voice: v, bass: 12, bright: 10 }); assert(y.every(s => Math.abs(s) <= .98), v + ' is clean') }
   }
