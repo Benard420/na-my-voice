@@ -54,7 +54,7 @@ const stub = script => {
   await p.locator('#seek').evaluate(e => { e.value = 0; e.dispatchEvent(new Event('input')) }); await p.waitForTimeout(100); assert.match(await p.innerText('#time'), /^0:00/);
 
   // A second take can be chosen, and the first is kept.
-  await take(p, 800); assert.equal(await p.locator('#takes button').count(), 2); await p.locator('#takes button').first().click(); await shot(p, '5-takes');
+  await take(p, 800); assert.equal(await p.locator('#takes .seg button').count(), 2); await p.locator('#takes button').first().click(); await shot(p, '5-takes');
   await press(p, 'Next line'); await take(p, 1200);
 
   // Nothing is lost on reload.
