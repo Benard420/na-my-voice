@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#f1f1f2,#0e0d0d);--card:light-dark(#fff,#1a1818);--ink:light-dark(#171515,#f5f3f3);--soft:light-dark(#66605f,#aba4a3);
+  --bg:light-dark(#f1f1f2,#0e0d0d);--card:light-dark(#fff,#1a1818);--ink:light-dark(#171515,#f5f3f3);--soft:light-dark(#524c4b,#c8c1c0);
   --fill:light-dark(#f5f5f6,#252222);--fill2:light-dark(#ececee,#312d2d);--thumb:light-dark(#fff,#4a4444);
   --rec:#c22a1d;--rec2:#ad2418;--solid:light-dark(#171515,#f5f3f3);--on:light-dark(#fff,#171515);--played:light-dark(#c22a1d,#ff7a68);
   --lift:0 1px 2px light-dark(#0000000a,#0000),0 18px 48px -18px light-dark(#0000001f,#0000);
@@ -42,58 +42,74 @@ svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:
 :focus-visible,.file:focus-within{outline:3px solid light-dark(#1f5fbf,#8fbcff);outline-offset:3px}
 select{appearance:none;field-sizing:content;height:48px;max-width:100%;padding:0 42px 0 20px;border:0;border-radius:99px;background:var(--card) no-repeat right 20px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:var(--lift);font-weight:500;text-overflow:ellipsis;cursor:pointer}
 select:disabled{opacity:.6;cursor:default}
-#desk{display:grid;gap:16px;max-width:800px;margin:0 auto}
-#stage{position:relative;isolation:isolate;overflow:hidden;background:var(--card);border-radius:36px;box-shadow:var(--lift);padding:var(--pad);min-height:620px;display:flex;flex-direction:column;align-items:center}
-/* While the microphone is live the card goes dark and a red light rises with the voice. */
-#stage::before{content:'';position:absolute;z-index:-1;inset:0;background:radial-gradient(120% 78% at 50% 108%,#ff4a33 0,#c22a1d 34%,#7d160d 64%,#1c0d0b00 100%);transform-origin:50% 100%;scale:1 calc(.8 + var(--lv,0)*.5);opacity:0}
-#stage.live{background:#1c0d0b;color:#fff;--soft:#fff}
-#stage.live{transition:background-color .25s}#stage.live::before{opacity:1;transition:opacity .3s,scale .14s linear}
+#desk{display:grid;gap:16px;max-width:760px;margin:0 auto}
+#stage{position:relative;isolation:isolate;overflow:hidden;background:var(--card);border-radius:40px;box-shadow:var(--lift);padding:var(--pad);min-height:560px;display:flex;flex-direction:column;align-items:center}
+/* A red light sits low behind the Record button. While the microphone is live the card goes dark and the light rises with the voice. */
+#stage::before,#stage::after{content:'';position:absolute;z-index:-1;inset:0;transform-origin:50% 100%;opacity:0;transition:opacity .35s}
+#stage::before{background:radial-gradient(120% 78% at 50% 108%,#ff4a33 0,#c22a1d 34%,#7d160d 64%,#1c0d0b00 100%);scale:1 calc(.8 + var(--lv,0)*.5)}
+#stage::after{background:radial-gradient(90% 52% at 50% 112%,light-dark(#ff8b6e,#b3261a) 0,light-dark(#ffc4ae,#5e1710) 42%,light-dark(#ffe9e000,#1a181800) 100%)}
+#stage.fresh::after{opacity:1}
+#stage.live{background:#1c0d0b;color:#fff;--soft:#fff;transition:background-color .25s}#stage.live::before{opacity:1;transition:opacity .3s,scale .14s linear}
 #where{min-height:1.5em;font-weight:500;color:var(--soft);display:flex;align-items:center;gap:9px}
 .live #where::before{content:'';width:10px;height:10px;border-radius:50%;background:#ff5a45}
-#words{flex:1;min-height:3.6em;margin:0;padding:12px 0;font-size:clamp(28px,4.6vw,44px);font-weight:600;letter-spacing:-.022em;line-height:1.16;display:grid;place-items:center;max-width:17em;text-wrap:balance;overflow-wrap:anywhere}
-#words.long{font-size:clamp(21px,3vw,28px);max-width:25em;letter-spacing:-.012em;line-height:1.3}
-#name{width:100%;max-width:520px;height:72px;margin:auto 0;border:0;border-radius:24px;background:var(--fill);text-align:center;padding:0 24px;font-size:24px;font-weight:600;letter-spacing:-.01em;box-shadow:inset 0 0 0 1px light-dark(#8e8786,#7d7473)}
-#name::placeholder{color:var(--soft);font-weight:500}
-#wave{position:relative;width:100%;max-width:640px;height:112px;flex:none;border-radius:16px}
+#takes:not(:empty){margin-top:12px}#takes .seg{grid-auto-flow:column;grid-auto-columns:1fr}
+#words,#title{flex:1;min-height:3.2em;margin:0;padding:16px 0;font-size:clamp(30px,4.8vw,52px);font-weight:600;letter-spacing:-.026em;line-height:1.1;display:grid;place-items:center;max-width:15em;text-wrap:balance;overflow-wrap:anywhere}
+#words.long{font-size:clamp(22px,3vw,30px);max-width:24em;letter-spacing:-.014em;line-height:1.28}
+#title{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:100%;cursor:text;color:var(--soft)}#title svg{width:18px;height:18px;margin-right:-30px}
+#name{field-sizing:content;flex:0 1 auto;max-width:calc(100% - 60px);height:1.7em;border:0;border-radius:20px;background:none;text-align:center;padding:0 16px;font-size:clamp(26px,3.6vw,38px);font-weight:600;letter-spacing:-.022em;color:var(--ink);text-overflow:ellipsis;outline-offset:0}
+#name::placeholder{color:var(--soft)}
+#wave{position:relative;width:100%;max-width:720px;height:152px;flex:none;border-radius:16px}
 #wave:focus-within{outline:3px solid light-dark(#1f5fbf,#8fbcff);outline-offset:3px}
 canvas{color:var(--played);width:100%;height:100%;display:block}
 #seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-#time{font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.3;font-variant-numeric:tabular-nums;margin-top:10px}
-#time small{font-size:18px;font-weight:500;letter-spacing:0;color:var(--soft)}
-#note{max-width:36em;font-size:15px;text-wrap:balance}
-#note:not(:empty){margin:6px 0 0}
-#fx{width:100%;margin-top:20px;display:grid;justify-items:center;gap:8px}
+#time{font-size:17px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums;margin-top:12px}
+#time small{font-size:inherit;font-weight:500;color:var(--soft)}
+.on #time{font-size:34px;letter-spacing:-.02em;line-height:1.2}.on #time small{font-size:18px;letter-spacing:0}
+.fresh #wave,.fresh #time:not(:has(small)){display:none}
+#note{max-width:32em;font-size:15px;text-wrap:balance}#note:not(:empty){margin:10px 0 0}#fix{margin-top:10px}
 .seg{position:relative;display:grid;gap:2px;padding:4px;border-radius:26px;background:var(--fill2)}
-.seg button{position:relative;background:none;font-weight:500;padding:0 14px;color:var(--soft)}
-.seg [aria-pressed=true]{color:var(--ink);font-weight:600}
+.seg button{position:relative;background:none;font-weight:500;padding:0 16px;color:var(--soft)}
+.seg [aria-pressed=true],.seg [aria-selected=true]{color:var(--ink);font-weight:600}
 .thumb{position:absolute;left:0;top:0;border-radius:22px;background:var(--thumb);box-shadow:0 1px 3px #0000001f;transition:translate .42s var(--spring),width .3s,height .3s}
-#kinds{grid-template-columns:repeat(3,1fr);background:none;padding:0}#kinds button{padding:0 18px}#kinds .thumb{background:var(--fill);box-shadow:none}
-#voices{max-width:736px;display:flex;flex-wrap:wrap;justify-content:center}#voices button{padding:0 10px;font-size:15px}
-.sw i{position:relative;width:40px;height:24px;border-radius:99px;background:light-dark(#8e8786,#5d5555);transition:background-color .2s}
-.sw i::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:translate .3s var(--spring)}
-.sw[aria-checked=true] i{background:var(--rec)}.sw[aria-checked=true] i::before{translate:16px 0}
-#takes .seg{grid-auto-flow:column;grid-auto-columns:1fr}
-#knobs{width:100%;max-width:640px;display:grid;grid-template-columns:1fr 1fr;gap:4px 36px;padding:8px 0 0}
-#knobs label{display:grid;grid-template-columns:1fr auto;font-weight:500;font-size:15px;text-align:left}
-#knobs output{font-variant-numeric:tabular-nums;color:var(--soft)}
-#knobs input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--solid);cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .plain,.file{background:none;font-weight:500}
 /* The main button is always in the middle, with the same column on each side of it. */
-#acts{display:grid;grid-auto-flow:column;grid-auto-columns:128px;align-items:center;justify-content:center;min-height:124px;margin-top:16px}
-#acts button{flex-direction:column;gap:8px;padding:0;background:none;border-radius:24px;min-height:112px;justify-content:flex-end;font-size:15px}
-#acts i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--fill2);transition:background-color .15s}
-#acts svg{width:22px;height:22px}#acts .fill svg{fill:currentColor}
-#acts .main i{width:80px;height:80px;background:var(--solid);color:var(--on);box-shadow:0 10px 24px -10px #00000059}
-#acts .main svg{width:28px;height:28px}
-#acts .rec i{background:var(--rec);color:#fff;box-shadow:0 14px 28px -10px #c22a1d8c,inset 0 1px 0 #ffffff4d}
+#acts{display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,128px);align-items:end;justify-content:center;min-height:128px;margin-top:24px}
+#acts button{flex-direction:column;gap:10px;padding:0;background:none;border-radius:24px;min-height:112px;justify-content:flex-end;font-size:15px}
+#acts i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--fill2);transition:background-color .15s}
+#acts button:only-child{grid-column:2}
+#acts svg{width:21px;height:21px}
+#acts .main i{width:84px;height:84px;background:var(--solid);color:var(--on);box-shadow:0 12px 28px -12px #00000059}
+#acts .main svg{width:29px;height:29px}
+#acts .rec i{background:var(--rec);color:#fff;box-shadow:0 18px 34px -12px #c22a1db3,inset 0 1px 0 #ffffff4d}
+.fresh #acts .rec i{width:104px;height:104px}.fresh #acts .rec svg{width:36px;height:36px}
 #acts .play svg{translate:2px 0}
 #acts :disabled{opacity:.6}
 .live #acts i{background:#ffffff2e}.live #acts .main i{background:#fff;color:#171515}
-#tools{min-height:52px;margin-top:8px}
-#takes{display:contents}
-#pick{display:flex;align-items:center;gap:8px}#pick select:only-child{flex:none}
+#start{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;min-height:44px;margin-top:12px}
 #words .now{color:var(--played)}
+/* Everything that changes a take sits beside it, one tab at a time. */
+#side{display:grid;gap:16px;align-content:start}
+#tabs{width:100%;grid-auto-flow:column;grid-auto-columns:1fr}
+#panel{transition:opacity .2s}#panel[inert]{opacity:.35}
+#fx{display:grid;gap:20px}
+#fx h2{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--soft)}
+#fx section>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#fx button{flex:0 0 calc((100% - 8px)/3);flex-direction:column;gap:8px;min-height:88px;padding:10px 6px;border-radius:24px;background:none;font-size:14px;font-weight:500;line-height:1.2;color:var(--soft)}
+#fx svg{width:52px;height:30px;stroke-width:3.4}
+#fx [aria-pressed=true]{background:var(--thumb);box-shadow:var(--lift);color:var(--ink);font-weight:600}#fx [aria-pressed=true] svg{color:var(--played)}
+#fx [data-v=mine]{flex-direction:row;gap:14px;min-height:64px;flex-basis:100%;font-size:16px}
+#change{display:grid;gap:4px}
+.sw{width:100%;justify-content:space-between;min-height:56px;background:none;font-weight:500;border-radius:24px}
+.sw i{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:light-dark(#8e8786,#6b6362);transition:background-color .2s}
+.sw i::before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:translate .3s var(--spring)}
+.sw[aria-checked=true] i{background:var(--rec)}.sw[aria-checked=true] i::before{translate:18px 0}
+#knobs{display:grid;gap:4px;padding:12px 20px 0}
+#knobs label{display:grid;grid-template-columns:1fr auto;font-weight:500;text-align:left}
+#knobs output{font-variant-numeric:tabular-nums;color:var(--soft)}
+#knobs input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--solid);cursor:pointer}
+#reset:disabled{opacity:0}
+#pick{display:flex;align-items:center;gap:8px}#write{background:var(--card);box-shadow:var(--lift)}#pick select:only-child{flex:none}
 #lines b{font-weight:600;margin-right:.45em}
 #paper{display:grid;gap:12px;background:var(--card);border-radius:36px;box-shadow:var(--lift);padding:var(--pad)}
 #ptitle,#ptext{width:100%;border:0;border-radius:20px;background:var(--fill);padding:16px 20px;box-shadow:inset 0 0 0 1px light-dark(#8e8786,#7d7473);font:inherit;color:inherit}
@@ -104,42 +120,41 @@ canvas{color:var(--played);width:100%;height:100%;display:block}
 .file{position:relative}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .file:has(:disabled){visibility:hidden}
-#script_{position:relative;background:var(--card);border-radius:36px;box-shadow:var(--lift);padding:12px}
 #lines{list-style:none;margin:0;padding:0;display:grid;gap:4px;align-content:start}
-#lines button{width:100%;min-height:56px;padding:12px 20px;border-radius:24px;background:none;font-weight:400;line-height:1.35;justify-content:space-between;gap:16px;text-align:left;white-space:normal}
-#lines [aria-current=true]{background:var(--fill2);font-weight:600}
+#lines button{width:100%;min-height:60px;padding:12px 20px;border-radius:24px;background:none;font-weight:400;line-height:1.35;justify-content:space-between;gap:16px;text-align:left;white-space:normal}
+#lines button>span:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#lines [aria-current=true]{background:var(--thumb);box-shadow:var(--lift);font-weight:600}
 #lines button:disabled:not([aria-current=true]){color:var(--soft)}
 #lines .st{flex:none;color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums}#lines .st:empty{display:none}
-#mic{display:inline-flex;align-items:center;gap:8px;max-width:100%}
-#mic select{height:44px;font-size:14px;color:var(--ink);background-color:transparent;box-shadow:none;padding:0 28px 0 8px;background-position:right 8px center}
-#bar{position:sticky;bottom:0;padding:0 0 16px;text-align:center;background:linear-gradient(transparent,var(--bg) 60%)}
+#mic{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-weight:500}
+#mic select{height:44px;max-width:220px;color:var(--ink);background-color:transparent;box-shadow:none;padding:0 28px 0 8px;background-position:right 8px center}
+#bar{position:sticky;bottom:0;padding:28px 0 16px;margin-top:-16px;text-align:center;background:linear-gradient(transparent,var(--bg) 28px);pointer-events:none}#bar>*{pointer-events:auto}#bar:not(:has(button:not([hidden]),#said:not(:empty))){display:none}
 #send,#tell{background:var(--solid);color:var(--on);min-height:56px;padding:0 32px;font-size:17px;box-shadow:0 14px 30px -14px #00000066}
 #send:disabled{background:light-dark(#dededf,#2a2626);color:var(--soft);box-shadow:none}
 #said{margin:0 auto 10px;max-width:36em}
 #said:empty{display:none}
 footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 16px;padding:0 20px 12px;font-size:14px;color:var(--soft);text-align:center}
 footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-offset:3px}
-@media(min-width:1000px){
-  #desk:not(:has(#lines[hidden])){max-width:none;grid-template:1fr auto/minmax(0,1fr) 320px}
-  #desk:not(:has(#lines[hidden])) #stage{grid-row:1/3}#desk:not(:has(#lines[hidden])) #bar{position:static;padding:0;background:none}#desk:not(:has(#lines[hidden])) #bar button{width:100%}
-  #stage{min-height:max(600px,min(740px,100dvh - 146px))}#desk:has(#lines[hidden]) #stage{min-height:max(560px,min(720px,100dvh - 240px))}
-  #lines:not([hidden]){position:absolute;inset:12px;overflow:auto;border-radius:24px}}
-#script_:has(#lines[hidden]){display:none}
-@media(max-width:999px){#said:not(:empty){width:fit-content;max-width:100%;padding:10px 20px;border-radius:22px;background:var(--card);box-shadow:var(--lift)}}
-@media(max-height:820px){#wave{height:88px}#acts{margin-top:10px}#fx{margin-top:14px}}
+@media(min-width:900px){
+  #stage{min-height:max(560px,min(760px,100dvh - 140px))}
+  #desk.wide{max-width:none;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 340px;column-gap:20px;height:max(560px,min(760px,100dvh - 140px))}
+  .wide #stage{grid-row:1/3;min-height:0;height:100%}.wide #side{grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0}
+  .wide #side:has(#tabs[hidden]){grid-template-rows:minmax(0,1fr)}
+  .wide #panel{overflow:auto;margin:0 -12px;padding:4px 12px 28px;mask:linear-gradient(#000 calc(100% - 32px),transparent)}
+  .wide #bar{position:static;padding:0;margin:0;background:none}.wide #bar button{width:100%}}
+@media(max-width:899px){#said:not(:empty){width:fit-content;max-width:100%;padding:10px 20px;border-radius:22px;background:var(--card);box-shadow:var(--lift)}}
+@media(max-height:760px){#wave{height:88px}#acts{margin-top:10px}}
 @media(hover:hover){button:hover:not(:disabled),.file:hover{background:light-dark(#e4e4e6,#3a3535)}
-  .plain:hover:not(:disabled),.file:hover{background:var(--fill)}
+  .plain:hover:not(:disabled),.file:hover,.sw:hover:not(:disabled),#fx button:hover:not(:disabled):not([aria-pressed=true]),#title:hover #name:not(:focus){background:light-dark(#0000000a,#ffffff12)}#fx [aria-pressed=true]:hover:not(:disabled){background:var(--thumb)}
   #acts button:hover:not(:disabled),.seg button:hover:not(:disabled){background:none}.seg button:hover:not(:disabled){color:var(--ink)}
   #acts button:hover:not(:disabled) i{background:light-dark(#e2e2e5,#3d3838)}#acts .main:hover:not(:disabled) i{background:light-dark(#332f2e,#fff)}#acts .rec:hover:not(:disabled) i{background:var(--rec2)}
   .live #acts button:hover:not(:disabled) i{background:#ffffff45}.live #acts .main:hover:not(:disabled) i{background:#ffeeeb}
-  #lines button:hover:not(:disabled):not([aria-current=true]){background:var(--fill)}#lines [aria-current=true]:hover{background:var(--fill2)}
+  #lines button:hover:not(:disabled):not([aria-current=true]){background:light-dark(#0000000a,#ffffff12)}#lines [aria-current=true]:hover:not(:disabled){background:var(--thumb)}
   #send:hover:not(:disabled),#tell:hover,#puse:hover{background:light-dark(#332f2e,#fff)}}
 @media(max-width:640px){:root{--pad:20px}main{padding:8px 16px 0}
-  #stage,#script_{border-radius:30px}#stage{min-height:560px}#wave{height:64px}#words{min-height:3em;padding:8px 0}#words:not(.long){font-size:28px}#fx{margin-top:12px}#acts{margin-top:12px}#time{font-size:24px;margin-top:6px}#acts{grid-auto-columns:104px}
+  #stage{border-radius:32px;min-height:440px}#stage.fresh{min-height:520px}#wave{height:80px}#words,#title{padding:10px 0}#acts{margin-top:14px;grid-template-columns:repeat(3,104px)}
   h1{font-size:18px}header:has(#write:not([hidden])):has(#script:not([hidden])) h1{font-size:0;gap:0}#pick{min-width:0}#write{flex:none}
-  #voices{width:100%;min-height:148px;align-content:center}#voices button{flex:1 0 30%}
-  #knobs{grid-template-columns:1fr}#send{width:100%}#tools{gap:4px}.plain,.file{padding:0 12px}}
-@media(min-width:641px) and (max-width:830px){#voices{max-width:480px}#voices button{flex:1 0 22%}}
+  #send{width:100%}#fx button{flex-basis:calc((100% - 12px)/4);font-size:13px;min-height:80px;padding:8px 2px}#fx section:nth-child(2) button{flex-basis:calc((100% - 16px)/5)}#start{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,::before{transition:none!important}#stage::before{scale:none}}
 </style>
 </head>
@@ -156,31 +171,34 @@ footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-off
   </form>
   <section id="stage" aria-label="Recorder">
     <div id="where"></div>
+    <div id="takes"></div>
     <p id="words"></p>
-    <input id="name" maxlength="120" placeholder="Name this recording" aria-label="Name this recording" hidden>
+    <label id="title" hidden><input id="name" maxlength="120" placeholder="Name this recording" aria-label="Name this recording"><svg viewBox="3 3 18 18"><path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19z"/></svg></label>
     <div id="wave"><canvas id="cv" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the recording" hidden></div>
     <div id="time">0:00</div>
-    <div id="note" role="status"></div>
-    <div id="fx" hidden>
-      <div id="kinds" class="seg" role="group" aria-label="Kind of voice"><span class="thumb"></span></div>
-      <div id="voices" class="seg" role="group" aria-label="Voice"><span class="thumb"></span></div>
-      <div id="knobs" hidden></div>
-    </div>
+    <div id="note" role="status"></div><button id="fix" hidden></button>
     <div id="acts"></div>
-    <div id="tools" class="row">
-      <div id="takes"></div>
-      <button id="clean" class="plain sw" role="switch" aria-checked="true"><i></i>Remove noise</button>
-      <button id="tight" class="plain sw" role="switch" aria-checked="false" hidden><i></i>Tighten pauses</button>
-      <button id="fit" class="plain sw" role="switch" aria-checked="false" hidden><i></i><span></span></button>
-      <button id="adjust" class="plain" aria-expanded="false" aria-controls="knobs" hidden><svg viewBox="3 4 18 16"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg><span></span></button><button id="reset" class="plain" hidden>Reset</button>
-      <label class="file"><svg viewBox="3 3 18 18"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Add an audio file<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac"></label>
-    </div>
+    <div id="start"><label class="file"><svg viewBox="3 3 18 18"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Add an audio file<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac"></label><label id="mic" hidden><span>Microphone</span><select id="mics"></select></label></div>
   </section>
-  <nav id="script_" aria-label="Lines"><ul id="lines"></ul></nav>
+  <aside id="side" aria-label="Lines, voice and edit">
+    <div id="tabs" class="seg" role="tablist"><span class="thumb"></span></div>
+    <div id="panel">
+      <nav id="script_" aria-label="Lines"><ul id="lines"></ul></nav>
+      <div id="fx"></div>
+      <div id="change">
+        <button id="clean" class="sw" role="switch" aria-checked="true">Remove noise<i></i></button>
+        <button id="tight" class="sw" role="switch" aria-checked="false">Tighten pauses<i></i></button>
+        <button id="fit" class="sw" role="switch" aria-checked="false" hidden><span></span><i></i></button>
+        <div id="knobs"></div>
+        <div class="row"><button id="reset" class="plain">Reset sliders</button></div>
+        <div class="row" id="ends"><button id="swap" class="plain"><svg viewBox="3 3 18 18"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Use an audio file</button><button id="del" class="plain"></button></div>
+      </div>
+    </div>
+  </aside>
   <div id="bar"><p id="said" role="status"></p><button id="tell" hidden>Tell Claude</button><button id="send" disabled>Send to Claude</button></div>
   </div>
 </main>
-<footer><label id="mic" hidden>Microphone<select id="mics"></select></label> <a id="get" href="https://github.com/Benard420/na-my-voice" hidden>Use it with Claude or Codex</a> <a href="https://www.sandrabenard.com">Ideated and built by Sandra Benard Studio</a></footer>
+<footer><a id="get" href="https://github.com/Benard420/na-my-voice" hidden>Use it with Claude or Codex</a> <a href="https://www.sandrabenard.com">Ideated and built by Sandra Benard Studio</a></footer>
 
 <script id="noise">
 /*
@@ -561,69 +579,80 @@ function draw(){
   sel.value = scriptId; sel.disabled = busy();
   $('write').hidden = dest!=='download' || forFigma; $('script').hidden = !scripts.length; $('pick').hidden = !scripts.length && $('write').hidden;
   $('write').textContent = own.some(s=>s.id===scriptId) ? 'Edit script' : 'Write a script'; $('write').disabled = busy();
-  $('paper').hidden = !writing; for(const id of ['stage','script_','bar']) $(id).hidden = !!writing; if(writing) $('pick').hidden=true;
+  $('paper').hidden = !writing; for(const id of ['stage','bar']) $(id).hidden = !!writing; if(writing) $('pick').hidden=true;
   const L = line(), all = lines(), i = all.indexOf(L), t = L && chosen(scriptId,L.id), s = L && sentOf(scriptId,L.id);
   const live = mode==='live';
   $('stage').className = live ? 'live' : '';
   $('where').textContent = live ? 'Recording' : mode==='paused' ? 'Paused' : isFree() ? '' : L ? (L.character?L.character+' · ':'')+'Line '+(i+1)+' of '+all.length : '';
-  $('words').hidden = isFree(); $('name').hidden = !isFree();
+  const fresh = !t&&!s&&mode!=='live'&&mode!=='paused'&&mode!=='saving', named = isFree()&&!!(t||L?.text);
+  $('words').hidden = named; $('title').hidden = !named; $('stage').classList.toggle('fresh',fresh); $('stage').classList.toggle('on',mode!=='idle');
   say(L,t||s); $('words').className = L?.text?.length>80 ? 'long' : '';
   if(isFree() && document.activeElement!==$('name')) $('name').value = L?.text || '';
   $('note').textContent = notes[lineId] || notes.all || tooLong(t) || '';
   acts(L,t,s);
   const ts = L ? takesOf(scriptId,L.id) : [];
   $('takes').replaceChildren();
-  if(t && mode==='idle'){
-    if(ts.length>1){ const g = document.createElement('div'); g.className='seg'; g.setAttribute('role','group'); g.setAttribute('aria-label','Choose which take to send'); g.innerHTML='<span class="thumb"></span>';
-      ts.forEach((x,n)=>{ const b = document.createElement('button'); b.textContent='Take '+(n+1); b.setAttribute('aria-pressed',x===t); b.disabled = sending;
-        b.onclick=()=>{ choice[key(scriptId,lineId)]=x.id; mem.set('choice',choice); quiet(); draw() }; g.append(b) }); $('takes').append(g); slide(g) }
-    if(!isSent(t)){ const b=document.createElement('button'); b.className='plain'; b.innerHTML=ICON.bin; b.append('Delete'); b.onclick=remove; b.disabled=!!sending; $('takes').append(b) } }
+  if(t && mode==='idle' && ts.length>1){ const g = document.createElement('div'); g.className='seg'; g.setAttribute('role','group'); g.setAttribute('aria-label','Choose which take to use'); g.innerHTML='<span class="thumb"></span>';
+    ts.forEach((x,n)=>{ const b = document.createElement('button'); b.textContent='Take '+(n+1); b.setAttribute('aria-pressed',x===t); b.disabled = sending;
+      b.onclick=()=>{ choice[key(scriptId,lineId)]=x.id; mem.set('choice',choice); quiet(); draw() }; g.append(b) }); $('takes').append(g); slide(g) }
+  $('del').disabled = !t || isSent(t) || busy(); $('start').hidden = !fresh; $('swap').disabled = busy(); mics(fresh||!!notes[lineId]);
   list(all); 
   $('file').disabled = busy() || !L;
   const n = unsent().length;
   $('send').disabled = !n || busy();
-  $('send').textContent = sending || verb(n);
-  drawFx(t); drawClean(t); drawEdit(t);
+  $('send').textContent = sending || verb(n); $('send').hidden = !n && !sending;
+  drawSide(t,all); drawFx(t); drawClean(t); drawEdit(t);
   if(!live) $('stage').style.removeProperty('--lv');
   $('seek').hidden = mode!=='idle' || !(t||s);
   paint(); time();
 }
 
 /* The white pill behind the chosen option slides to it. */
-const slide = g => { const on=g.querySelector('[aria-pressed=true]'), p=g.querySelector('.thumb'); if(on&&on.offsetWidth) Object.assign(p.style,{width:on.offsetWidth+'px',height:on.offsetHeight+'px',translate:on.offsetLeft+'px '+on.offsetTop+'px'}) };
+const slide = g => { const on=g.querySelector('[aria-pressed=true],[aria-selected=true]'), p=g.querySelector('.thumb'); if(on&&on.offsetWidth) Object.assign(p.style,{width:on.offsetWidth+'px',height:on.offsetHeight+'px',translate:on.offsetLeft+'px '+on.offsetTop+'px'}) };
 const NAMES = {child:'Child',narrator:'Narrator',story:'Storyteller',radio:'Radio host',podcast:'Podcast',promo:'Promo',trailer:'Movie trailer',stadium:'Stadium',cartoon:'Cartoon',giant:'Giant',whisper:'Whisper',phone:'Phone call',megaphone:'Megaphone',mine:'My voice',woman:'Woman',man:'Man',oldwoman:'Old woman',oldman:'Old man',robot:'Robot',tune:'Auto-tune'};
 const KNOBS = [['pitch','Pitch',-12,12,1],['size','Depth',-10,10,1],['bass','Bass',-6,12,1],['bright','Brightness',-10,10,1],['tune','Tuning',0,100,10],['speed','Speed',-10,10,1]];
-let open = false, knobTimer;
-/* The voices in three groups. Your own voice leads each one, so it is always one press away. */
-const KINDS = {People:['mine','woman','man','child','oldwoman','oldman'],Marketing:['mine','narrator','story','radio','podcast','promo','trailer','stadium'],Characters:['mine','robot','tune','cartoon','giant','whisper','phone','megaphone']};
-let kind = 'People', kindFor;
-$('kinds').append(...Object.keys(KINDS).map(k=>{ const b=document.createElement('button'); b.textContent=k; b.onclick=()=>{ kind=k; draw() }; return b }));
-$('voices').append(...Object.entries({mine:'',...NAMES}).map(([k])=>[k,NAMES[k]]).map(([k,n])=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.v=k; b.onclick=()=>setFx({voice:k}); return b }));
+let knobTimer;
+/* Each voice has its own small wave: how thick, how high and how uneven its bars are. [thickness, heights, how far each bar is shifted] */
+const BARS = {mine:null,woman:[2.6,[6,14,9,22,12,24,10,16,7]],man:[5.5,[10,20,26,16,9]],child:[2.8,[7,11,7,13,7,11,7],[3,-5,3,-6,3,-5,3]],oldwoman:[2.6,[9,12,9,13,9,12,9,11],[-3,2,-2,3,-3,2,-2,3]],oldman:[4.4,[12,16,12,17,12],[-3,3,-3,3,-2]],
+  narrator:[3.4,[9,15,20,20,15,9]],story:[3.4,[4,9,16,24,15,20,8]],radio:[4.4,[20,26,16,26,20]],podcast:[3.4,[12,22,12,0,12,22,12]],promo:[4.4,[10,24,13,28,18]],trailer:[6.5,[28,9,9,28]],stadium:[3.8,[28,20,14,9,5,2]],
+  robot:[4,[10,22,10,22,10,22]],tune:[4,[6,6,6,6,6,6],[9,3,3,-3,-9,-9]],cartoon:[4.4,[9,9,9,9,9],[7,-7,7,-7,7]],giant:[9.5,[17,28,17]],whisper:[3.2,[.1,.1,.1,.1,.1,.1,.1]],phone:[2.6,[11,11,7,11,11,7,11,11]],megaphone:[4,[5,9,15,21,28]]};
+const markOf = k => { const b=BARS[k]; if(!b) return '<svg viewBox="8 12 48 40" style="stroke-width:5"><path d="M14 17v30M23 18v9M32 27.500v9M41 37v9M50 17v30"/></svg>';
+  const [w,h,y=[]]=b, gap=Math.max(w+2.600,6), x0=26-(h.length-1)*gap/2; return '<svg viewBox="0 0 52 30" style="stroke-width:'+w+(k==='robot'?';stroke-linecap:butt':'')+'"><path d="'+h.map((v,i)=>{ const n=k==='robot'?v:Math.max(.1,v-w), c=15+(y[i]||0); return v?'M'+(x0+i*gap)+' '+(c-n/2)+'v'+n:'' }).join('')+'"/></svg>' };
+/* The voices in three groups, with your own voice first. */
+const KINDS = {'':['mine'],People:['woman','man','child','oldwoman','oldman'],Marketing:['narrator','story','radio','podcast','promo','trailer','stadium'],Characters:['robot','tune','cartoon','giant','whisper','phone','megaphone']};
+$('fx').append(...Object.entries(KINDS).map(([k,vs])=>{ const s=document.createElement('section'), g=document.createElement('div'); if(k){ const h=document.createElement('h2'); h.textContent=k; s.append(h) }
+  g.setAttribute('role','group'); g.setAttribute('aria-label',k||'Your own voice'); g.append(...vs.map(v=>{ const b=document.createElement('button'); b.innerHTML=markOf(v); b.append(NAMES[v]); b.dataset.v=v; b.onclick=()=>setFx({voice:v}); return b })); s.append(g); return s }));
+/* One panel, up to three tabs. A script opens on its lines, anything else on the voices. */
+let tab = {script:'lines',free:'voice'};
+const TABS = {lines:['Lines','script_'],voice:['Voice','fx'],edit:['Edit','change']};
+$('tabs').append(...Object.entries(TABS).map(([k,[n,id]])=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.t=k; b.id='tab-'+k; b.setAttribute('role','tab'); b.setAttribute('aria-controls',id); $(id).setAttribute('role','tabpanel'); $(id).setAttribute('aria-labelledby',b.id); b.onclick=()=>pickTab(k); return b }));
+function pickTab(k){ tab[isFree()?'free':'script']=k; draw(); $('panel').scrollTop=0 }
+$('tabs').onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key], bs=[...$('tabs').querySelectorAll('button:not([hidden])')], i=bs.indexOf(document.activeElement); if(!d||i<0) return; e.preventDefault(); const b=bs[(i+d+bs.length)%bs.length]; pickTab(b.dataset.t); b.focus() };
+function drawSide(t,all){ const can={lines:all.length>1,voice:!!t,edit:!!t}, ks=Object.keys(can).filter(k=>can[k]); let on=tab[isFree()?'free':'script']; if(!can[on]) on=ks[0];
+  $('side').hidden=!ks.length||!!writing; $('tabs').hidden=ks.length<2; $('desk').classList.toggle('wide',ks.length>0&&!writing); $('panel').inert=mode!=='idle';
+  for(const b of $('tabs').querySelectorAll('button')){ b.hidden=!can[b.dataset.t]; b.disabled=mode!=='idle'; b.setAttribute('aria-selected',b.dataset.t===on); b.tabIndex=b.dataset.t===on?0:-1 }
+  for(const k in TABS) $(TABS[k][1]).hidden=k!==on; slide($('tabs')) }
+$('del').innerHTML=ICON.bin; $('del').append('Delete take'); $('del').onclick=()=>remove(); $('swap').onclick=()=>$('file').click();
 $('knobs').append(...KNOBS.map(([k,n,lo,hi,step])=>{ const l=document.createElement('label'); l.innerHTML='<span></span><output></output><input type="range">'; l.children[0].textContent=n;
   Object.assign(l.children[2],{min:lo,max:hi,step}); l.children[2].dataset.k=k;
   l.children[2].oninput=e=>{ show(l,+e.target.value); clearTimeout(knobTimer) }; l.children[2].onchange=e=>{ const v=+e.target.value; knobTimer=setTimeout(()=>setFx({[k]:v}),150) }; return l }));
 const show = (l,v) => { l.children[1].textContent = l.children[2].min<0&&v>0 ? '+'+v : v };
-$('adjust').onclick=()=>{ open=!open; draw() };
 $('reset').onclick=()=>setFx(Voice.PLAIN);
-function drawFx(t){
-  $('fx').hidden = $('adjust').hidden = mode!=='idle' || !t; if($('fx').hidden) $('reset').hidden=true; if(!t) return; const f={...Voice.PLAIN,...t.fx};
-  if(kindFor!==t.id+f.voice){ kindFor=t.id+f.voice; if(!KINDS[kind].includes(f.voice)) kind=Object.keys(KINDS).find(k=>KINDS[k].includes(f.voice))||'People' }
-  for(const b of $('kinds').querySelectorAll('button')) b.setAttribute('aria-pressed',b.textContent===kind);
-  slide($('kinds')); KINDS[kind].forEach((k,i)=>{ $('voices').querySelector('[data-v='+k+']').style.order=i });
-  $('voices').querySelector('.thumb').hidden=!KINDS[kind].includes(f.voice);
-  for(const b of $('voices').querySelectorAll('button')){ b.hidden=!KINDS[kind].includes(b.dataset.v); b.setAttribute('aria-pressed',b.dataset.v===f.voice); b.disabled=!!sending }
-  slide($('voices')); $('knobs').hidden=!open; $('adjust').setAttribute('aria-expanded',open); $('adjust').lastChild.textContent=open?'Close':'Adjust';
+function drawFx(t){ if(!t) return; const f={...Voice.PLAIN,...t.fx};
+  for(const b of $('fx').querySelectorAll('button')){ b.setAttribute('aria-pressed',b.dataset.v===f.voice); b.disabled=!!sending }
   for(const l of $('knobs').children){ const i=l.children[2]; if(i!==document.activeElement||+i.value===f[i.dataset.k]||!t.fx) i.value=f[i.dataset.k]; i.disabled=!!sending; show(l,+i.value) }
-  $('reset').hidden=mode!=='idle'||!KNOBS.some(([k])=>f[k]!==Voice.PLAIN[k]); $('reset').disabled=!!sending }
+  $('reset').disabled=!!sending||!KNOBS.some(([k])=>f[k]!==Voice.PLAIN[k]) }
 /* Noise removal is on for new recordings and off for added files, which may be music. The recording itself is kept as it was, so it can be switched either way. */
-function drawClean(t){ const b=$('clean'); b.hidden=mode!=='idle'&&mode!=='asking'; b.disabled=busy()||working; b.setAttribute('aria-checked',t?!!t.clean:mem.get('clean',true)) }
+function drawClean(t){ const b=$('clean'); b.disabled=busy()||working; b.setAttribute('aria-checked',t?!!t.clean:mem.get('clean',true)) }
 $('clean').onclick=async()=>{ const t=chosen(scriptId,lineId), on=$('clean').getAttribute('aria-checked')!=='true'; if(!t||t.source!=='file') mem.set('clean',on); if(!t) return draw();
   t.clean=on; t.noisy=!on; $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() };
 /* Tighten pauses closes long gaps. Fit to length shows only when a line has a time and the take runs past it. Both leave the recording as it was. */
 const spanOf = t => made?.id===stamp(t) ? made.length : (t.span||t.duration)/Voice.pace(t.fx);
 function tooLong(t){ const goal=t&&mode==='idle'&&!working&&goalOf(t), s=goal&&spanOf(t); if(!goal||!over(s,goal)) return ''; const n=v=>+v.toFixed(1)+' s', head='This take is '+n(s)+' and the line has '+n(goal)+'.';
   return s/(t.fit&&made?.id===stamp(t)?1:Edit.GENTLE)>goal*1.02+.05 ? head+(t.tight?' Record it again, a little faster or with fewer words.':' Tighten the pauses, or read it a little faster.') : head }
-function drawEdit(t){ const goal=t?goalOf(t):0; for(const [id,on,hide] of [['tight',t?.tight,!t],['fit',t?.fit,!t||!goal||!(t.fit||over(spanOf(t),goal))]]){ const b=$(id); b.hidden=hide||mode!=='idle'; b.disabled=!!sending||working; b.setAttribute('aria-checked',!!on) } $('fit').lastChild.textContent='Fit to '+goal+' s' }
+function drawEdit(t){ const goal=t?goalOf(t):0; for(const [id,on,hide] of [['tight',t?.tight,false],['fit',t?.fit,!goal]]){ const b=$(id); b.hidden=hide; b.disabled=!!sending||working; b.setAttribute('aria-checked',!!on) } $('fit').firstChild.textContent='Fit to '+goal+' s';
+  /* When a take runs past its time, the next thing that would help is offered right under the message. */
+  const next=tooLong(t)&&$('note').textContent===tooLong(t)&&(!t.tight?'tight':!t.fit?'fit':''); $('fix').hidden=!next; if(next){ $('fix').textContent=next==='tight'?'Tighten pauses':'Fit to '+goal+' s'; $('fix').onclick=()=>$(next).click() } }
 for(const id of ['tight','fit']) $(id).onclick=async()=>{ const t=chosen(scriptId,lineId); if(!t||busy()||working) return; t[id]=!t[id]; if(t.source!=='file') mem.set(id,t[id]); $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() };
 
 /* A character keeps one voice through the whole script: change it on one line and every line they say follows. */
@@ -632,7 +661,7 @@ const partOf = (s,l) => { const c=l?.character, v=voiceOf(l?.voice||(c&&s?.cast?
 /* The words on the stage. While a take plays, the word being said turns red. */
 let shown='', marks=[];
 const heard = w => /[\p{L}\p{N}]/u.test(w);
-function say(L,t){ const text=L?L.text:loaded?'':'Loading your script'; if(shown===text) return; shown=text; marks=[]; const box=document.createElement('span'); box.append(...text.split(/(\s+)/).map(w=>{ if(!heard(w)) return w; const e=document.createElement('span'); e.textContent=w; marks.push(e); return e })); $('words').replaceChildren(box) }
+function say(L,t){ const text=isFree()?'What do you want to say?':L?L.text:loaded?'':'Loading your script'; if(shown===text) return; shown=text; marks=[]; const box=document.createElement('span'); box.append(...text.split(/(\s+)/).map(w=>{ if(!heard(w)) return w; const e=document.createElement('span'); e.textContent=w; marks.push(e); return e })); $('words').replaceChildren(box) }
 function follow(){ const t=current(), ws=t&&(t.buf?made?.id===stamp(t)&&made.words:t.words), now=ws&&audioFor&&(audio.currentTime>0||!audio.paused)?ws.findLastIndex(w=>w.start<=audio.currentTime+.04):-1; marks.forEach((e,i)=>e.classList.toggle('now',i===now)) }
 
 async function setFx(o){ const t=chosen(scriptId,lineId); if(!t||busy()) return; clearTimeout(knobTimer);
@@ -643,7 +672,7 @@ async function setFx(o){ const t=chosen(scriptId,lineId); if(!t||busy()) return;
 function acts(L,t,s){
   const A = [];
   if(mode==='live') A.push(['Pause','pause',pause],['Stop','stop',stop,'main']);
-  else if(mode==='paused') A.push(['Continue','rec',resume,'main rec'],['Stop','stop',stop]);
+  else if(mode==='paused') A.push(['Stop','stop',stop],['Continue','rec',resume,'main rec']);
   else if(mode==='asking') A.push(['Opening the microphone','rec',null,'main rec']);
   else if(mode==='saving') A.push(['Saving','stop',null,'main']);
   else if(t||s){ const more = lines().indexOf(L) < lines().length-1;
@@ -711,9 +740,10 @@ async function keep(){
   const secs = mode==='saving' ? before : spent(); mode='saving'; release();
   await save(new Blob(chunks,{type:recorder.mimeType}), secs, 'recorded'); chunks=[];
 }
+let many = false; const mics = on => { $('mic').hidden = !many || !on };
 async function listMics(){ try{
   const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
-  $('mic').hidden = ds.length<2; $('mics').replaceChildren(...ds.map((d,i)=>new Option(d.label||'Microphone '+(i+1),d.deviceId)));
+  many = ds.length>1; draw(); $('mics').replaceChildren(...ds.map((d,i)=>new Option(d.label||'Microphone '+(i+1),d.deviceId)));
   const on = stream?.getAudioTracks()[0]?.getSettings().deviceId; if(on) $('mics').value=on }catch{} }
 $('mics').onchange = e => mem.set('mic',e.target.value);
 
@@ -732,9 +762,11 @@ async function save(blob, secs, source){
   if(!await idb('put',t)) notes[lineId]=(notes[lineId]||'')+' This browser can’t keep it after you close the page, so '+(dest==='download'?(forFigma?'copy':'download'):'send')+' it before you leave.';
   mode='idle'; draw();
 }
+/* An app's own file name (dates, codes, underscores) is not a title. Keep the readable words, or say what it is. */
+const tidy = name => { const v=name.replace(/\.[^.\s]{2,4}$/,''); if(!/_|\d{4}-\d\d|[\[\]]|\d{6}/.test(v)) return v; const words=v.replace(/\[[^\]]*\]?/g,' ').replace(/\d[\dT:_-]{4,}/g,' ').split(/[\s_]+/).filter(w=>/^\p{L}+$/u.test(w)); return /eleven|whatsapp|record|audio|ptt|voice/i.test(v)||!words.length ? 'Added audio' : words.join(' ') };
 $('file').onchange = async e => { const f=e.target.files[0]; e.target.value=''; if(!f||!line()) return; quiet(); delete notes[lineId];
   if(f.size>20*1024*1024){ notes[lineId]='That file is over 20 MB. Send a shorter one.'; return draw() }
-  if(isFree()&&!line().text){ line().text=f.name.replace(/\.[^.]+$/,''); mem.set('free',freeLines) }
+  if(isFree()&&!line().text){ line().text=tidy(f.name); mem.set('free',freeLines) }
   mode='saving'; draw(); await save(f,0,'file') };
 async function remove(){ const t=chosen(scriptId,lineId); if(!t) return; quiet(); takes=takes.filter(x=>x!==t); delete choice[key(scriptId,lineId)]; mem.set('choice',choice); delete notes[lineId];
   draw(); await idb('delete',t.id) }
@@ -857,7 +889,7 @@ host.ready?.({write:(title,text)=>busy()||write(null,title,text),add:(title,text
 
 $('script').onchange=e=>{ quiet(); scriptId=e.target.value; lineId=null; $('said').textContent=''; draw() };
 $('name').oninput=e=>{ const L=line(); if(L){ L.text=e.target.value; mem.set('free',freeLines); list(lines()) } };
-function add(){ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id); $('name').focus() }
+function add(){ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id) }
 addEventListener('beforeunload',e=>{ if(mode==='live'||mode==='paused'||sending) e.preventDefault() });
 
 /* A script can come in the link itself: #title=My+advert&cast=Ada:woman&line=4|@Ada|First+line&line=Second+line (4 is its seconds, Ada is who says it). The part after # never leaves the browser. */
@@ -869,7 +901,7 @@ function fromLink(){
 addEventListener('hashchange',()=>{ if(dest==='download'&&!busy()){ quiet(); fromLink(); draw() } });
 
 (async()=>{
-  takes = await idb('getAll'); draw();
+  takes = await idb('getAll'); for(const l of freeLines) if(l.text&&takes.some(t=>t.script===FREE&&t.line===l.id&&t.source==='file')) l.text=tidy(l.text); draw();
   if(dest==='download' && ['localhost','127.0.0.1'].includes(location.hostname)) try{ const q=await fetch('api/session'); if(q.ok){ const d=await q.json(); if(d.app==='na-my-voice'){ dest='project'; scripts=d.scripts; sent=d.recordings } } }catch{}
   if(dest==='download') fromLink();
   $('get').hidden = dest!=='download' || !!host.ready || forFigma;
