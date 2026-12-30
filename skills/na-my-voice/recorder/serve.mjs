@@ -43,7 +43,10 @@ const server = http.createServer(async (q, r) => {
       let file = old?.file, n = 1; const base = String(Number(head.order) || 1).padStart(2, '0') + '-' + (slug(head.text) || 'recording');
       if (!file) do file = base + (n > 1 ? '-' + n : '') + '.wav'; while (n++ && all.some(x => x.file === file));
       fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, path.basename(file)), audio);
-      fs.writeFileSync(listFile, JSON.stringify([...all.filter(x => x.id !== head.id), { ...head, file }].sort((a, b) => a.order - b.order), null, 1));
+      // Captions sit beside the recording, under the same name.
+      const { srt, ...rest } = head, captions = path.basename(file).replace(/\.wav$/, '.srt');
+      if (srt) fs.writeFileSync(path.join(out, captions), String(srt)); else if (old?.captions) fs.rmSync(path.join(out, captions), { force: true });
+      fs.writeFileSync(listFile, JSON.stringify([...all.filter(x => x.id !== head.id), { ...rest, file, ...(srt && { captions }) }].sort((a, b) => a.order - b.order), null, 1));
       console.log(`Saved ${path.join(out, file)} (${head.duration} s): ${String(head.text).replace(/\s+/g, ' ')}`);
       return json(200, { file });
     }

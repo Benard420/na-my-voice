@@ -19,7 +19,7 @@ const link = fs.readFileSync(root + '/directory/skills/na-my-voice/SKILL.md', 'u
   await p.locator('#acts').getByRole('button', { name: 'Stop', exact: true }).click(); await p.locator('#acts').getByText('Play', { exact: true }).waitFor();
   const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#send').click()]);
   assert(/^01-you-know-that-first-sip/.test(d.suggestedFilename()), d.suggestedFilename());
-  await p.getByText('Downloaded.').waitFor();
+  await p.getByText('Downloaded, with captions').waitFor();
   // markup in a link stays text, accents and symbols survive, a repeated line is its own line
   await p.goto(url + '#title=T&line=' + encodeURIComponent('<img src=x onerror="window.bad=1">') + '&line=' + encodeURIComponent('Ẹ káàbọ̀ & 100% + more') + '&line=Again&line=Again');
   await p.waitForFunction(() => document.querySelectorAll('#lines li').length === 4);

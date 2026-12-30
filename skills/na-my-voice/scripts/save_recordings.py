@@ -31,6 +31,9 @@ def main(out, heads_file, *part_files):
         path = folder / f"{int(h['order']):02d}-{slug}.{ext}"
         path.write_bytes(audio)
         print(f"{path}\t{h['duration']} s\t{h['text']}")
+        if h.get("srt"):
+            path.with_suffix(".srt").write_text(h["srt"], encoding="utf-8")
+            print(f"{path.with_suffix('.srt')}\tcaptions")
         first = h.get("original")  # sent along with a cleaned or changed one: the recording as it was spoken
         if first:
             raw = sorted((r for r in found if r["id"].startswith("original-")), key=lambda r: int(r["id"][9:]))

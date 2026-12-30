@@ -16,7 +16,12 @@ AI voices cost credits, and few of them sound like where you are from. If you ca
 - Record, pause, continue, play back, and keep every take until you choose one.
 - Removes background noise such as a fan or a generator. It is on for new recordings, and one switch brings the untouched recording back.
 - Changes how you sound, in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone). Fine-tune it with Pitch, Depth, Bass, Brightness, Tuning and Speed.
+- Makes captions. Each line you read from a script comes with an SRT file, timed to your words, and the word you are saying lights up as it plays.
+- Tightens pauses. One switch shortens the long gaps and takes out an "erm" that stands alone.
+- Fits a line to its time. If a line has 4 seconds, one switch brings a longer take down to it gently, or tells you it is too long.
+- Casts a script. Write `Ada: Is the road free?` and choose Ada's voice once. All her lines follow.
 - Hands the audio to your assistant, or downloads it as WAV.
+- Works inside [Figma](#in-figma) and beside [any website in Chrome](#in-chrome).
 
 It does not change your accent, clone your voice, or turn typed words into speech.
 
@@ -37,7 +42,26 @@ Copy the folder `skills/na-my-voice` into `~/.agents/skills/`, restart, and ask 
 
 **No assistant**
 
-Open [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) in your browser. Press Download when you are happy with a take. Your recording stays on your device. To open it with your own script, put the lines in the link: `#title=My+advert&line=First+line&line=Second+line`.
+Open [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) in your browser. Press Download when you are happy with a take. Your recording stays on your device. Press Write a script to add your own words, or put the lines in the link: `#title=My+advert&line=First+line&line=Second+line`.
+
+## In Figma
+
+Put your voice on your frames, so the file explains itself when you are not in the call.
+
+1. [Download this project](https://github.com/Benard420/na-my-voice/archive/refs/heads/main.zip) and unzip it.
+2. In the Figma desktop app, open any design file and choose Plugins, Development, Import plugin from manifest. Pick `figma-plugin/manifest.json`.
+3. Select your frames, type what you want to say on each one, and press Record. The recorder opens in your browser, because Figma does not let plugins use the microphone.
+4. Record, press Copy, go back to Figma and paste. Each recording finds its own frame.
+
+Play all moves through the file from frame to frame while you talk. You can change the voice, tighten the pauses, or download everything with captions. The recordings are kept inside the Figma file, so anyone who has the file and this plugin can hear them. Prototypes and people without the plugin do not play them.
+
+## In Chrome
+
+1. [Download this project](https://github.com/Benard420/na-my-voice/archive/refs/heads/main.zip) and unzip it.
+2. Open `chrome://extensions`, turn on Developer mode, press Load unpacked and pick the `chrome-extension` folder.
+3. Press the Na My Voice button in the toolbar. The recorder opens beside the website you are on.
+
+Select words on any page, right-click and choose "Record this in my voice". They arrive as a script, one sentence a line. The extension only sees words you send it this way, and it connects to nothing.
 
 ## Where the microphone works
 
@@ -46,6 +70,8 @@ Open [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/)
 | Claude Code or Codex on your computer | A page at `localhost` | Yes |
 | Claude chat, at claude.ai in a browser | A private artifact in your account | Yes |
 | The web page, in a browser on a computer or phone | [benard420.github.io/na-my-voice](https://benard420.github.io/na-my-voice/) | Yes |
+| Chrome, beside any website | The Chrome extension | Yes. Chrome asks once, in a tab |
+| Figma | The web page, opened by the plugin | Yes, on the web page |
 | Claude phone apps | The same artifact | No. Use "Add an audio file" with a voice note |
 
 On your computer it needs [Node](https://nodejs.org) 18 or newer. There is nothing else to install.
@@ -67,6 +93,8 @@ It finds the pitch of your voice, cuts the speech into one piece per vocal beat,
 ## Limits
 
 - One take can be 15 minutes. In Claude chat, a take with a changed voice can be about 3 and a half minutes, and an artifact holds 100 MB in total.
+- Captions need a script. They come from lining your words up with the sound, so they are usually within about a tenth of a second, and less exact around long pauses.
+- Figma plugin recordings can be up to 4 MB each.
 - Safari has not been tested yet.
 
 ## Working on it
@@ -79,7 +107,11 @@ It finds the pitch of your voice, cuts the speech into one piece per vocal beat,
 node tests/recorder.test.js
 node tests/voice.test.js
 node tests/link.test.js
+node tests/edit.test.js
+node tests/addons.test.js
 ```
+
+`chrome-extension/` and `figma-plugin/` carry copies of the same sound code. After changing the recorder or `figma-plugin/ui.src.html`, run `node tools/build.mjs`.
 
 ## Similar projects
 

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{--rec:#c22a1d;--hot:light-dark(#c22a1d,#ff7a68);--ink:var(--figma-color-text,light-dark(#1e1e1e,#fff));--soft:light-dark(#595959,#b8b8b8);--bg:var(--figma-color-bg,light-dark(#fff,#2c2c2c));--fill:light-dark(#f5f5f5,#383838);--fill2:light-dark(#e9e9e9,#454545);--edge:light-dark(#8a8a8a,#8f8f8f);color-scheme:light}
+.figma-dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;scrollbar-width:none}::-webkit-scrollbar{display:none}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
+main{flex:1;overflow:auto;padding:12px}
+button,select,textarea{font:inherit;color:inherit}
+button,.file{border:0;border-radius:99px;min-height:32px;padding:0 14px;background:var(--fill2);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible,.file:focus-within{outline:2px solid light-dark(#1f5fbf,#8fbcff);outline-offset:2px}
+svg{width:12px;height:12px;fill:currentColor;flex:none}
+#none{min-height:100%;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:0 24px}
+#none h1{font-size:18px;line-height:1.25;letter-spacing:-.01em;margin:12px 0 0;text-wrap:balance}#none p{margin:0;color:var(--soft);text-wrap:balance}
+#none svg{width:48px;height:48px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border-radius:16px;background:var(--fill)}
+li.now{background:light-dark(#fbeae8,#4a2f2b)}
+.pic{width:72px;height:72px;padding:0;border-radius:8px;background:var(--fill2) center/cover no-repeat;min-height:0}
+.top{display:flex;align-items:center;gap:8px;min-height:24px}.top button{min-height:24px;padding:0 10px;margin-left:auto;flex:none}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea{width:100%;margin-top:6px;border:0;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--edge);padding:7px 10px;resize:none;field-sizing:content;min-height:52px;max-height:140px;display:block}
+textarea::placeholder{color:var(--soft)}
+.words{margin-top:6px;padding:7px 0;line-height:1.5}.words b{font-weight:400;color:var(--hot)}
+.row{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.row select{height:32px;border:0;border-radius:99px;background:var(--fill2);padding:0 12px;font-weight:600;cursor:pointer;max-width:130px}
+.row [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.quiet,.file{background:none;font-weight:500}.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.warn{grid-column:1/-1;text-align:center;margin:0;color:var(--soft)}
+footer{padding:12px 16px 16px;display:grid;gap:8px;text-align:center}
+#said{margin:0;text-wrap:balance}#said:empty{display:none}
+footer div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+footer button{min-height:40px;padding:0 18px}.main{background:var(--rec);color:#fff}
+@media(hover:hover){button:hover:not(:disabled),.row select:hover{background:light-dark(#dedede,#505050)}.main:hover:not(:disabled){background:#ad2418}.quiet:hover:not(:disabled),.file:hover{background:var(--fill2)}.pic:hover:not(:disabled){background-color:var(--fill2)}.row [aria-pressed=true]:hover:not(:disabled){background:var(--ink)}}
+</style>
+</head>
+<body>
+<main>
+  <div id="none" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#c22a1d"/><path d="M14 17v30M23 18v9M32 27.5v9M41 37v9M50 17v30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><h1>Select the frames you want to talk over</h1><p>Each frame gets one line in your voice.</p></div>
+  <ul id="list"></ul>
+</main>
+<footer id="foot" hidden><p id="said" role="status"></p><div><button id="rec" class="main"></button><button id="paste">Paste recordings</button></div><div id="more"><button id="all">Play all</button><button id="save">Download all</button></div></footer>
+<script>
+/*SOUND*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), PAGE = 'https://benard420.github.io/na-my-voice/', sr = 48000, MOST = 4e6;
+const NAMES = {mine:'My voice',woman:'Woman',man:'Man',child:'Child',oldwoman:'Old woman',oldman:'Old man',narrator:'Narrator',story:'Storyteller',radio:'Radio host',podcast:'Podcast',promo:'Promo',trailer:'Movie trailer',stadium:'Stadium',robot:'Robot',tune:'Auto-tune',cartoon:'Cartoon',giant:'Giant',whisper:'Whisper',phone:'Phone call',megaphone:'Megaphone'};
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M2.5 1v10l8-5z"/></svg>', STOP = '<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5"/></svg>';
+let frames = [], first = true, playing = null, busy = '', asks = new Map(), pics = new Map(), sounds = new Map(), made = new Map(), clean = new Map();
+const audio = new Audio();
+const tell = m => parent.postMessage({pluginMessage:m},'*');
+const ask = m => new Promise((yes,no) => { const id=Math.random().toString(36).slice(2); asks.set(id,[yes,no]); tell({...m,ask:id}) });
+const el = (tag,o={},...kids) => { const e=Object.assign(document.createElement(tag),o); e.append(...kids); return e };
+const secs = v => { v=Math.round(v||0); return Math.floor(v/60)+':'+String(v%60).padStart(2,'0') };
+const say = t => { $('said').textContent=t };
+const b64 = buf => { const u=new Uint8Array(buf); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s) };
+const bytes = s => Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const live = () => frames.filter(f=>f.take);
+
+window.onmessage = e => { const m=e.data.pluginMessage; if(!m) return;
+  if(m.type==='answer'){ const a=asks.get(m.ask); asks.delete(m.ask); if(a) m.error?a[1](Error(m.error)):a[0](m.sound) }
+  if(m.type==='picture'&&m.bytes){ const u=URL.createObjectURL(new Blob([m.bytes],{type:'image/jpeg'})); pics.set(m.id,u); const p=$('list').querySelector('[data-id="'+CSS.escape(m.id)+'"] .pic'); if(p) p.style.backgroundImage='url('+u+')' }
+  if(m.type==='frames'){ first=false; const typing=document.activeElement?.closest?.('li')?.dataset.id; frames=m.frames.map(f=>{ const was=frames.find(x=>x.id===f.id); return was&&f.id===typing?{...f,line:was.line}:f }); draw() } };
+
+/* Turns a stored take into sound, with the same steps as the recorder. */
+const key = f => f.id+'|'+f.take.at+'|'+JSON.stringify([f.take.clean,f.take.tight,f.take.fx,f.line]);
+async function sound(f){ const k=key(f); if(made.has(k)) return made.get(k); const id=f.id+'|'+f.take.at;
+  if(!sounds.has(id)){ const s=await ask({type:'load',id:f.id}); if(!s) throw Error('no sound'); sounds.set(id,(await new OfflineAudioContext(1,1,sr).decodeAudioData(bytes(s))).getChannelData(0)) }
+  let x=sounds.get(id); if(f.take.clean){ if(!clean.has(id)) clean.set(id,await Noise.clean(x,sr)); x=clean.get(id) }
+  const r=await Edit.render(x,sr,{tight:f.take.tight,fit:f.take.fit||0,fx:Voice.changed(f.take.fx)?f.take.fx:null,text:f.line}); const o={blob:wav(r.y),duration:r.y.length/sr,words:r.words}; made.set(k,o); return o }
+function wav(d){ const v=new DataView(new ArrayBuffer(44+d.length*2)), s=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  s(0,'RIFF'); v.setUint32(4,36+d.length*2,true); s(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); s(36,'data'); v.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++) v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true); return new Blob([v],{type:'audio/wav'}) }
+
+/* Playing. "Play all" walks through the file: Figma moves to each frame while its line is spoken. */
+let run = 0;
+function stop(){ run++; audio.pause(); audio.removeAttribute('src'); playing=null; busy=''; draw() }
+async function play(list){ stop(); const mine=run; say('');
+  for(const f of list){ playing=f.id; busy='Preparing'; draw(); let s; try{ s=await sound(f) }catch{ if(mine===run){ stop(); say('The recording on “'+f.name+'” could not be played.') } return } if(mine!==run) return;
+    if(list.length>1) tell({type:'show',id:f.id}); busy=''; draw(); const u=URL.createObjectURL(s.blob); audio.src=u;
+    try{ await audio.play() }catch{ if(mine===run) stop(); return }
+    const step=()=>{ if(mine!==run||playing!==f.id) return; mark(f,s.words.findLastIndex(w=>w.start<=audio.currentTime+.04)); if(!audio.ended) requestAnimationFrame(step) }; step();
+    await new Promise(r=>{ audio.onended=audio.onpause=r }); URL.revokeObjectURL(u); if(mine!==run) return }
+  stop() }
+function mark(f,i){ const box=$('list').querySelector('li.now .words'); if(!box||box.dataset.i==i) return; box.dataset.i=i; let n=-1; box.replaceChildren(...f.line.split(/(\s+)/).map(w=>/[\p{L}\p{N}]/u.test(w)&&++n===i?el('b',{textContent:w}):w)) }
+
+const LINE = f => f.line.trim();
+const wanting = () => frames.filter(f=>LINE(f)&&!f.take);
+function setTake(f,o){ if(playing) stop(); f.take={...f.take,...o}; tell({type:'settings',id:f.id,take:o}); draw(); play([f]) }
+function row(f){ const now=playing===f.id, li=el('li',{className:now?'now':''}); li.dataset.id=f.id;
+  const pic=el('button',{className:'pic',title:'Go to this frame',ariaLabel:'Go to '+f.name,onclick:()=>tell({type:'show',id:f.id})}); if(pics.has(f.id)) pic.style.backgroundImage='url('+pics.get(f.id)+')';
+  const top=el('div',{className:'top'},el('div',{className:'name',textContent:f.name,title:f.name})), side=el('div',{},top); if(f.take) top.append(el('button',{className:'quiet',textContent:'Remove',ariaLabel:'Remove the recording on '+f.name,disabled:!!busy,onclick:()=>{ stop(); tell({type:'remove',id:f.id}) }}));
+  if(now) side.append(el('div',{className:'words',textContent:f.line||f.name}));
+  else { const t=el('textarea',{value:f.line,rows:2,placeholder:'What do you want to say here?',ariaLabel:'Words for '+f.name}); t.oninput=()=>{ f.line=t.value; foot() }; t.onchange=()=>{ tell({type:'line',id:f.id,line:t.value}) }; side.append(t) }
+  const r=el('div',{className:'row'});
+  if(f.take){ const v=el('select',{ariaLabel:'Voice for '+f.name,disabled:!!busy},...Object.entries(NAMES).map(([k,n])=>new Option(n,k,false,k===(f.take.fx?.voice||'mine')))); v.onchange=()=>setTake(f,{fx:{...Voice.PLAIN,...f.take.fx,voice:v.value}});
+    const p=el('button',{onclick:()=>now?stop():play([f])}); p.innerHTML=now?STOP:PLAY; p.append(now?(busy||'Stop'):'Play '+secs(f.take.duration));
+    r.append(p,v,el('button',{textContent:'Tighten pauses',ariaPressed:!!f.take.tight,disabled:!!busy,onclick:()=>setTake(f,{tight:!f.take.tight})})) }
+  else { const i=el('input',{type:'file',accept:'audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac',ariaLabel:'Add an audio file to '+f.name}); i.onchange=()=>addFile(f,i.files[0]); r.append(el('label',{className:'file'},'Add an audio file',i)) }
+  li.append(pic,side,r); return li }
+function draw(){ $('none').hidden=first||frames.length>0; $('foot').hidden=!frames.length; const y=document.querySelector('main').scrollTop, on=document.activeElement?.tagName==='TEXTAREA'&&document.activeElement, id=on&&on.closest('li')?.dataset.id, at=on&&[on.selectionStart,on.selectionEnd];
+  $('list').replaceChildren(...frames.map(row)); if(id){ const t=$('list').querySelector('[data-id="'+CSS.escape(id)+'"] textarea'); if(t){ t.focus(); t.setSelectionRange(...at) } } document.querySelector('main').scrollTop=y; foot() }
+function foot(){ const n=wanting().length, m=live().length; $('rec').textContent=n?'Record '+n+(n>1?' lines':' line'):'Record'; $('rec').disabled=!n; $('rec').hidden=!n&&m>0; $('more').hidden=!m; $('all').hidden=m<2; $('all').textContent=playing?'Stop':'Play all'; $('save').textContent=m>1?'Download all':'Download'; $('save').disabled=!!busy }
+
+/* Figma gives plugins no microphone, so recording happens on the web page, with these lines ready, and comes back on the clipboard. */
+$('rec').onclick=()=>{ const q=new URLSearchParams({for:'figma',title:'Figma frames'}); let url=PAGE+'#'+q; for(const f of wanting()) url+='&line='+encodeURIComponent(LINE(f).replace(/\s+/g,' ')); for(const f of wanting()) tell({type:'line',id:f.id,line:f.line}); tell({type:'open',url}); say('Record on the page that opened, press Copy, then come back and paste.') };
+const same = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+async function take(text){ let list; try{ if(!text.startsWith('na-my-voice:')) throw 0; list=JSON.parse(text.slice(12)); if(!Array.isArray(list)) throw 0 }catch{ return say('There are no recordings on the clipboard yet. On the recording page, press Copy first.') }
+  const free=wanting(), any=[...free,...live()], used=new Set(); let done=0;
+  for(const r of list.slice(0,200)){ if(typeof r.audio!=='string'||r.audio.length>MOST*1.4) continue; const f=any.find(x=>!used.has(x.id)&&same(LINE(x))===same(String(r.text||''))); if(!f) continue; used.add(f.id);
+    await ask({type:'save',id:f.id,sound:r.audio,line:f.line,take:{at:Date.now(),mime:String(r.mime||''),duration:+r.duration||0,clean:!!r.clean,tight:!!r.tight,fit:+r.fit||0,fx:r.fx&&NAMES[r.fx.voice]?Object.fromEntries(Object.keys(Voice.PLAIN).map(k=>[k,k==='voice'?r.fx.voice:+r.fx[k]||0])):null}}); done++ }
+  say(done===list.length?(done>1?done+' recordings are':'The recording is')+' on '+(done>1?'their frames.':'its frame.'):done?done+' of '+list.length+' matched a frame. The rest have different words.':'None of these recordings has the words on your frames.') }
+$('paste').onclick=async()=>{ let t=''; try{ t=await navigator.clipboard.readText() }catch{} if(t) return take(t); $('paste').focus(); say('Now press '+(/Mac/.test(navigator.userAgent)?'Command':'Ctrl')+' and V.') };
+document.addEventListener('paste',e=>{ const t=e.clipboardData.getData('text/plain'); if(t.startsWith('na-my-voice:')||e.target.tagName!=='TEXTAREA'){ e.preventDefault(); take(t) } });
+async function addFile(f,file){ if(!file) return; if(file.size>MOST) return say('That file is over 4 MB. Save it as MP3 or M4A, or use a shorter one.'); const buf=await file.arrayBuffer(); let a; try{ a=await new OfflineAudioContext(1,1,sr).decodeAudioData(buf.slice(0)) }catch{ return say('That file could not be opened as audio. Try an MP3, M4A or WAV file.') }
+  await ask({type:'save',id:f.id,sound:b64(buf),line:f.line,take:{at:Date.now(),mime:file.type,duration:a.duration,clean:false,tight:false,fit:0,fx:null}}); say('Added to “'+f.name+'”.') }
+
+$('all').onclick=()=>playing?stop():play(live());
+$('save').onclick=async()=>{ stop(); const list=live(), give=async(name,b)=>{ const a=el('a',{href:URL.createObjectURL(b),download:name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),6e4); await new Promise(r=>setTimeout(r,300)) }; let caps=false;
+  try{ for(const f of list){ busy='Preparing'; foot(); say('Preparing “'+f.name+'”'); const s=await sound(f), n=String(frames.indexOf(f)+1).padStart(2,'0')+'-'+(f.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40).replace(/^-+|-+$/g,'')||'frame'); await give(n+'.wav',s.blob); if(s.words.length){ caps=true; await give(n+'.srt',new Blob([Edit.srt(s.words)],{type:'application/x-subrip'})) } } say(caps?'Downloaded, with captions.':'Downloaded.') }
+  catch{ say('One recording could not be prepared. Try again in a moment.') } busy=''; draw() };
+tell({type:'ready'});
+}
+</script>
+</body>
+</html>

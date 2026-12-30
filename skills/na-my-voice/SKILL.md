@@ -19,6 +19,14 @@ If there is a script, write it first. Only the words to be spoken go in `text`, 
 {"title": "Coffee shop advert", "lines": [{"id": "1", "seconds": 4, "text": "You know that first sip in the morning?"}]}
 ```
 
+If one person plays several characters, name who says each line and, if you like, choose their voices. The voice a person picks for a character follows that character through the script.
+
+```json
+{"title": "Road talk", "cast": {"Ada": "woman", "Tunde": "oldman"}, "lines": [{"id": "1", "character": "Ada", "text": "Is the road free?"}, {"id": "2", "character": "Tunde", "text": "Leave now."}]}
+```
+
+Voice names: `mine`, `woman`, `man`, `child`, `oldwoman`, `oldman`, `narrator`, `story`, `radio`, `podcast`, `promo`, `trailer`, `stadium`, `robot`, `tune`, `cartoon`, `giant`, `whisper`, `phone`, `megaphone`.
+
 ## The project way
 
 1. Save the script as a JSON file, then run, from this skill's folder:
@@ -26,7 +34,7 @@ If there is a script, write it first. Only the words to be spoken go in `text`, 
    Leave out `--script` for a free recording. It needs Node 18 or newer and nothing else.
 2. Tell the person to open the address it prints (http://localhost:4747). The microphone works there in any current browser.
 3. With `--wait` the command ends when they press Save, so give it a long time limit or run it in the background. Start it again if lines are missing.
-4. The WAV files and `recordings.json` are in the output folder: `file`, `order`, `text`, `duration`, and `voice` if the voice was changed.
+4. The WAV files and `recordings.json` are in the output folder: `file`, `order`, `text`, `duration`, and `voice` if the voice was changed. Lines read from a script also have `words` (each word with its `start` and `end` in seconds) and `captions`, the name of an SRT file beside the WAV.
 
 ## The artifact way
 
@@ -34,7 +42,15 @@ If there is a script, write it first. Only the words to be spoken go in `text`, 
 2. Add the script to the artifact's database at `scripts/<short-name>`, with today's date as `added`. The newest shows first. Keep the `id` of every line that stays when you edit one.
 3. Give the person the link and ask them to open it at claude.ai in a web browser. The Claude phone apps do not give pages the microphone; "Add an audio file" works there.
 4. When they say the recordings are in, find their user id with the database's who-am-I tool and list `data/users/<id>`: one document per recording, with `order`, `text`, `duration`, `mime`, `parts` and `bytes`.
-5. For each one, list `data/users/<id>/<recording id>/parts`, follow the cursor until there are no more pages, sort by number, join the `data` text and decode it as base64. The result must be exactly `bytes` long. `scripts/save_recordings.py` does this from saved lists.
+5. For each one, list `data/users/<id>/<recording id>/parts`, follow the cursor until there are no more pages, sort by number, join the `data` text and decode it as base64. The result must be exactly `bytes` long. `scripts/save_recordings.py` does this from saved lists, and writes the captions too.
+
+## Captions and timing
+
+- Each file's times start at zero. When you place a recording at 4.2 seconds in a video, add 4.2 to its captions.
+- Use `words` to land a movement, a cut or a highlighted caption on the word being said.
+- The times come from lining the script up with the sound, not from recognising speech. They are usually within about a tenth of a second, and less exact around long pauses. If the person changed the words while reading, transcribe the recording instead.
+- A free recording has no script, so it has no captions.
+- `tightened` means the long pauses are already shortened. `fitted` is the length in seconds that a line was fitted to.
 
 ## Before you use the audio
 
@@ -46,7 +62,7 @@ If there is a script, write it first. Only the words to be spoken go in `text`, 
 
 Background noise is removed from new recordings unless the person turns off **Remove noise**. When recordings are sent to Claude, the untouched original comes along too.
 
-The voices are in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone), plus Pitch, Depth, Bass, Brightness, Tuning and Speed. They work on the person's device with ordinary sound processing. They do not change an accent: the accent is the speaker's own, which is the point. If someone asks for a different accent, say that this tool cannot do it.
+The voices are in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone), plus Pitch, Depth, Bass, Brightness, Tuning and Speed. **Tighten pauses** shortens long gaps and takes out an "erm" that stands alone; it keeps one it is not sure about. **Fit to 4 s** shows when a line has a time: it shortens the pauses, then speeds the line up by a fifth at most, and says so if the take is still too long. They work on the person's device with ordinary sound processing. They do not change an accent: the accent is the speaker's own, which is the point. If someone asks for a different accent, say that this tool cannot do it.
 
 ## Rules
 
