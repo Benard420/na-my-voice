@@ -39,7 +39,7 @@ async function figma() {
   await p.goto(url + '/figma'); const f = p.frameLocator('iframe'); await f.getByText('Select the frames').waitFor(); await shot('f1-empty');
   await p.evaluate(() => selectAll()); await f.locator('li').nth(2).waitFor(); assert.deepEqual(await f.locator('.name').allInnerTexts(), ['Home', 'Pick a road', 'Leave now']); assert(await f.locator('#rec').isDisabled());
   await f.locator('textarea').nth(0).fill('This is where you start.'); await f.locator('textarea').nth(1).fill('Tap the road, and it tells you.'); await f.locator('textarea').nth(1).blur(); await shot('f2-lines');
-  await f.getByText('Record 2 lines').click(); const open = await p.evaluate(() => opened[0]); assert(open.startsWith('https://benard420.github.io/na-my-voice/#for=figma'));
+  await f.getByText('Record 2 lines').click(); await p.waitForFunction(() => opened.length); const open = await p.evaluate(() => opened[0]); assert(open.startsWith('https://benard420.github.io/na-my-voice/#for=figma'));
   // Record on the web page that opens, copy, and paste back.
   const r = await c.newPage(); r.on('pageerror', e => errors.push(e.message)); await r.goto(url + '/' + open.slice(open.indexOf('#'))); await r.getByText('Line 1 of 2').waitFor();
   for (const more of [true, false]) { await r.locator('#acts button', { hasText: /^Record/ }).click(); await r.waitForSelector('#stage.live'); await r.waitForTimeout(more ? 6000 : 1500); await r.locator('#acts').getByRole('button', { name: 'Stop' }).click(); await r.locator('#acts').getByText('Play', { exact: true }).waitFor(); if (more) await r.getByText('Next line').click() }

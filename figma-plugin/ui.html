@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <style>
-:root{--rec:#c22a1d;--hot:light-dark(#c22a1d,#ff7a68);--ink:var(--figma-color-text,light-dark(#1e1e1e,#fff));--soft:light-dark(#595959,#b8b8b8);--bg:var(--figma-color-bg,light-dark(#fff,#2c2c2c));--fill:light-dark(#f5f5f5,#383838);--fill2:light-dark(#e9e9e9,#454545);--edge:light-dark(#8a8a8a,#8f8f8f);color-scheme:light}
+:root{--rec:#c22a1d;--hot:light-dark(#c22a1d,#ff7a68);--ink:var(--figma-color-text,light-dark(#1e1e1e,#fff));--soft:light-dark(#524c4b,#c8c1c0);--page:light-dark(#f1f1f2,#1e1e1e);--card:light-dark(#fff,#2f2d2d);--bg:var(--figma-color-bg,light-dark(#fff,#2c2c2c));--solid:light-dark(#171515,#f5f3f3);--on:light-dark(#fff,#171515);--fill:light-dark(#f5f5f5,#383838);--fill2:light-dark(#e9e9e9,#454545);--edge:light-dark(#8a8a8a,#8f8f8f);color-scheme:light}
 .figma-dark{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;scrollbar-width:none}::-webkit-scrollbar{display:none}[hidden]{display:none!important}
-html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
-main{flex:1;overflow:auto;padding:12px}
+html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
+main{flex:1;overflow:auto;padding:16px}
 button,select,textarea{font:inherit;color:inherit}
 button,.file{border:0;border-radius:99px;min-height:32px;padding:0 14px;background:var(--fill2);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 button:disabled{opacity:.55;cursor:default}
@@ -17,24 +17,25 @@ svg{width:12px;height:12px;fill:currentColor;flex:none}
 #none h1{font-size:18px;line-height:1.25;letter-spacing:-.01em;margin:12px 0 0;text-wrap:balance}#none p{margin:0;color:var(--soft);text-wrap:balance}
 #none svg{width:48px;height:48px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border-radius:16px;background:var(--fill)}
-li.now{background:light-dark(#fbeae8,#4a2f2b)}
-.pic{width:72px;height:72px;padding:0;border-radius:8px;background:var(--fill2) center/cover no-repeat;min-height:0}
+li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:16px;border-radius:24px;background:var(--card);box-shadow:0 1px 2px light-dark(#0000000a,#0000),0 14px 32px -20px light-dark(#0000002e,#0000)}
+li.now{background:linear-gradient(light-dark(#fff,#2f2d2d),light-dark(#ffe4dc,#4a2520))}
+.pic{width:72px;height:72px;padding:0;border-radius:14px;background:var(--fill2) center/cover no-repeat;min-height:0}
 .top{display:flex;align-items:center;gap:8px;min-height:24px}.top button{min-height:24px;padding:0 10px;margin-left:auto;flex:none}
 .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-textarea{width:100%;margin-top:6px;border:0;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--edge);padding:7px 10px;resize:none;field-sizing:content;min-height:52px;max-height:140px;display:block}
+textarea{width:100%;margin-top:4px;border:0;border-radius:12px;background:var(--fill);padding:8px 12px;resize:none;field-sizing:content;min-height:52px;max-height:140px;display:block}
 textarea::placeholder{color:var(--soft)}
-.words{margin-top:6px;padding:7px 0;line-height:1.5}.words b{font-weight:400;color:var(--hot)}
-.row{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
-.row select{height:32px;border:0;border-radius:99px;background:var(--fill2);padding:0 12px;font-weight:600;cursor:pointer;max-width:130px}
-.row [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.words{margin-top:4px;padding:8px 0;font-size:15px;font-weight:600;line-height:1.4}.words b{font-weight:600;color:var(--hot)}
+.row{grid-column:1/-1;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.row>button:first-child{background:var(--solid);color:var(--on)}.row button{font-weight:500}.row>button:not(:first-child){background:none}
+.row select{height:32px;border:0;border-radius:99px;background:none;padding:0 12px;font-weight:500;cursor:pointer;max-width:130px;field-sizing:content}
+.row>button[aria-pressed=true]:not(:first-child){background:var(--fill2);font-weight:600}
 .quiet,.file{background:none;font-weight:500}.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .warn{grid-column:1/-1;text-align:center;margin:0;color:var(--soft)}
-footer{padding:12px 16px 16px;display:grid;gap:8px;text-align:center}
+footer{padding:8px 16px 16px;display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;text-align:center}#said{flex:1 0 100%;padding:4px 0}
 #said{margin:0;text-wrap:balance}#said:empty{display:none}
-footer div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-footer button{min-height:40px;padding:0 18px}.main{background:var(--rec);color:#fff}
-@media(hover:hover){button:hover:not(:disabled),.row select:hover{background:light-dark(#dedede,#505050)}.main:hover:not(:disabled){background:#ad2418}.quiet:hover:not(:disabled),.file:hover{background:var(--fill2)}.pic:hover:not(:disabled){background-color:var(--fill2)}.row [aria-pressed=true]:hover:not(:disabled){background:var(--ink)}}
+footer div{display:contents}
+footer button{min-height:40px;padding:0 18px;background:none;font-weight:500}footer .main,footer:has(.main[hidden]) #save{flex:1 0 100%;min-height:48px;background:var(--rec);color:#fff;font-size:14px;font-weight:600}footer:has(.main[hidden]) #save{background:var(--solid);color:var(--on);order:-1}#said{order:-2}
+@media(hover:hover){button:hover:not(:disabled),.row select:hover{background:light-dark(#dedede,#505050)}footer .main:hover:not(:disabled){background:#ad2418}.row>button:first-child:hover:not(:disabled),footer:has(.main[hidden]) #save:hover:not(:disabled){background:light-dark(#3a3535,#dcd8d8)}.quiet:hover:not(:disabled),.file:hover{background:var(--fill2)}.pic:hover:not(:disabled){background-color:var(--fill2)}}
 </style>
 </head>
 <body>
