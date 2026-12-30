@@ -30,19 +30,20 @@ const wavOf = x => { const w = Buffer.alloc(44 + x.length * 2); w.write('RIFF', 
   const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); const shot = n => out && p.screenshot({ path: path.join(out, n + '.png') });
   const take = async ms => { await p.locator('#acts button', { hasText: /^Record/ }).click(); await p.waitForSelector('#stage.live'); await p.waitForTimeout(ms); await p.locator('#acts').getByRole('button', { name: 'Stop' }).click(); await p.locator('#acts').getByText('Play', { exact: true }).waitFor() };
   const idle = () => p.locator('#acts').getByText('Play', { exact: true }).waitFor(), on = id => p.locator(id).getAttribute('aria-checked');
+  const tab = k => p.click('#tab-' + k);
   await p.goto(url); await p.click('#write'); await p.fill('#ptitle', 'Road talk'); await p.fill('#ptext', 'Ada: Is the road free? (3s)\nTunde: Leave now, now.\n\nAda: Remember: carry water. (2 sec)'); await shot('e1-write'); await p.click('#puse');
   assert.deepEqual(await p.locator('#lines button > span:first-child').allInnerTexts().then(a => a.map(v => v.replace(/\s+/g, ' '))), ['AdaIs the road free?', 'TundeLeave now, now.', 'AdaRemember: carry water.'].map(v => v)); await p.getByText('Ada · Line 1 of 3').waitFor();
-  assert(await p.locator('#tight').isHidden());
+  assert(await p.locator('#tight').isHidden()); assert(await p.locator('#tabs').isHidden(), 'only the lines before there is a take');
 
   // A take that runs over its time says so. Tightened and fitted, it is as long as its line.
-  await take(4300); await p.getByText('and the line has 3 s').waitFor(); await p.getByText('Fit to 3 s').waitFor(); await shot('e2-over');
-  await p.click('#tight'); await p.locator('#words .now').waitFor(); await shot('e3-word'); await idle(); assert.equal(await on('#tight'), 'true');
-  if (await p.locator('#fit').isVisible()) { await p.click('#fit'); await p.locator('#acts').getByText('Pause').waitFor(); await idle(); assert.equal(await on('#fit'), 'true') }
+  await take(4300); await p.getByText('and the line has 3 s').waitFor(); await shot('e2-over');
+  await p.click('#fix'); await p.locator('#words .now').waitFor(); await shot('e3-word'); await idle(); assert.equal(await on('#tight'), 'true');
+  await tab('edit'); if (await on('#fit') !== 'true') { await p.click('#fit'); await p.locator('#acts').getByText('Pause').waitFor(); await idle(); assert.equal(await on('#fit'), 'true') }
 
   // Ada's voice follows her to her next line, and Tunde keeps his own.
-  await p.getByRole('button', { name: 'Child' }).click(); await p.getByText('Every line Ada says now uses').waitFor(); await p.locator('#acts').getByText('Pause').waitFor(); await idle();
-  await p.locator('#lines button').nth(1).click(); await take(1500); await p.getByRole('button', { name: 'My voice', pressed: true }).waitFor();
-  await p.locator('#lines button').nth(2).click(); await take(1800); await p.getByRole('button', { name: 'Child', pressed: true }).waitFor(); await shot('e4-cast');
+  await tab('voice'); await p.getByRole('button', { name: 'Child' }).click(); await p.getByText('Every line Ada says now uses').waitFor(); await p.locator('#acts').getByText('Pause').waitFor(); await idle();
+  await tab('lines'); await p.locator('#lines button').nth(1).click(); await take(1500); await tab('voice'); await p.getByRole('button', { name: 'My voice', pressed: true }).waitFor();
+  await tab('lines'); await p.locator('#lines button').nth(2).click(); await take(1800); await tab('voice'); await p.getByRole('button', { name: 'Child', pressed: true }).waitFor(); await shot('e4-cast');
   const got = []; p.on('download', d => got.push(d)); await p.click('#send'); await p.getByText('Downloaded, with captions').waitFor(); await p.waitForTimeout(400);
   assert.deepEqual(got.map(d => d.suggestedFilename()), ['01-is-the-road-free.wav', '01-is-the-road-free.srt', '02-leave-now-now.wav', '02-leave-now-now.srt', '03-remember-carry-water.wav', '03-remember-carry-water.srt']);
   const w = fs.readFileSync(await got[0].path()); assert((w.length - 44) / 2 / sr <= 3.06, 'fits its time: ' + (w.length - 44) / 2 / sr); assert.match(fs.readFileSync(await got[1].path(), 'utf8'), /--> .*\nIs the road free\?/);
@@ -52,8 +53,11 @@ const wavOf = x => { const w = Buffer.alloc(44 + x.length * 2); w.write('RIFF', 
   await p.fill('#ptext', 'Ada: Is the road free? (3s)\nA new line.'); await p.click('#puse'); await p.getByText('Line 2 of 2').waitFor(); await p.locator('#lines button').first().click(); await p.getByText('Record again').waitFor(); assert.equal(await p.locator('#lines li').count(), 2);
 
   // A cast in the link, and the copy that the Figma plugin pastes.
-  await p.goto('about:blank'); await p.goto(url + '#for=figma&title=Frames&cast=Ada:woman&line=5|@Ada|Hello+there&line=Plain'); await p.getByText('Ada · Line 1 of 2').waitFor(); assert(await p.locator('#write').isHidden()); await take(1500); await p.getByRole('button', { name: 'Woman', pressed: true, exact: true }).waitFor();
+  await p.goto('about:blank'); await p.goto(url + '#for=figma&title=Frames&cast=Ada:woman&line=5|@Ada|Hello+there&line=Plain'); await p.getByText('Ada · Line 1 of 2').waitFor(); assert(await p.locator('#write').isHidden()); await take(1500); await tab('voice'); await p.getByRole('button', { name: 'Woman', pressed: true, exact: true }).waitFor();
   await p.getByText('Copy 1 recording for Figma').click(); await p.getByText('Copied. Go back to Figma').waitFor(); const clip = await p.evaluate(() => navigator.clipboard.readText()), [r] = JSON.parse(clip.replace(/^na-my-voice:/, '')); assert.equal(r.text, 'Hello there'); assert.equal(r.fx.voice, 'woman'); assert.equal(r.words.length, 2); assert(Buffer.from(r.audio, 'base64').length > 2000);
   await p.setViewportSize({ width: 375, height: 760 }); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll'); await shot('e5-phone');
+  // An added file gets a readable name, and an app's own file name is not used as a title.
+  await p.goto('about:blank'); await p.goto(url); await p.selectOption('#script', 'other'); const file = fs.readFileSync(await got[0].path());
+  for (const [name, title] of [['ElevenLabs_audio_v4_[cheerful, outd_2026-12-24T08_01_34.wav', 'Added audio'], ['Shop opening.wav', 'Shop opening'], ['my_new_advert.wav', 'my new advert']]) { await p.setInputFiles('#file', { name, mimeType: 'audio/wav', buffer: file }); await p.locator('#acts').getByText('Play', { exact: true }).waitFor(); assert.equal(await p.inputValue('#name'), title); await p.getByText('New recording').click() }
   assert.deepEqual(errors, []); await b.close(); s.close(); fs.rmSync(dir, { recursive: true }); console.log('edit: all checks passed');
 })().catch(e => { console.error(e); process.exit(1) });

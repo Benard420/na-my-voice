@@ -48,9 +48,9 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
   const shot = (p, n) => out && p.screenshot({ path: path.join(out, n + '.png'), fullPage: true });
   const take = async (p, name = 'Record') => { await p.locator('#acts').getByRole('button', { name, exact: true }).click(); await p.waitForSelector('#stage.live'); await p.waitForTimeout(1500); await p.locator('#acts').getByRole('button', { name: 'Stop' }).click(); await p.locator('#acts').getByText('Play', { exact: true }).waitFor() };
   let p = await go(`http://localhost:${port}/`); await p.getByText('First line').first().waitFor(); assert(await p.locator('#fx').isHidden(), 'no voices before there is a take');
-  await take(p); await p.getByRole('button', { name: 'Old woman' }).click(); await p.locator('#acts').getByText('Pause').waitFor(); await p.locator('#acts').getByText('Play', { exact: true }).waitFor();
-  await p.click('#adjust'); await p.locator('[data-k=bass]').fill('6'); await p.locator('[data-k=bass]').dispatchEvent('change'); await p.waitForTimeout(500); await shot(p, 'v1-adjust');
-  await p.reload(); await p.getByRole('button', { name: 'Old woman', pressed: true }).waitFor();   // the choice is remembered
+  await take(p); await p.click('#tab-voice'); await p.getByRole('button', { name: 'Old woman' }).click(); await p.locator('#acts').getByText('Pause').waitFor(); await p.locator('#acts').getByText('Play', { exact: true }).waitFor();
+  await p.click('#tab-edit'); await p.locator('[data-k=bass]').fill('6'); await p.locator('[data-k=bass]').dispatchEvent('change'); await p.waitForTimeout(500); await shot(p, 'v1-adjust');
+  await p.reload(); await p.click('#tab-voice'); await p.getByRole('button', { name: 'Old woman', pressed: true }).waitFor();   // the choice is remembered
   await p.locator('#acts').getByRole('button', { name: 'Next line' }).click(); await take(p); await p.getByRole('button', { name: 'My voice', pressed: true }).waitFor();   // each take has its own
   await p.getByText('Save 2 recordings to your project').click(); await p.getByText('Saved. Go back').waitFor(); assert.equal(await ended, 0, 'stops after saving');
   const list = JSON.parse(fs.readFileSync(path.join(dir, 'out/recordings.json'))); assert.deepEqual(list.map(r => r.file), ['01-first-line.wav', '02-second-line.wav']);
@@ -61,7 +61,7 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
   // Opened as a plain web page: a changed voice downloads as WAV.
   const web = http.createServer((q, r) => { if (q.url !== '/') { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(html) }).listen(0);
   p = await go('http://localhost:' + web.address().port, { viewport: { width: 375, height: 760 }, colorScheme: 'dark', deviceScaleFactor: 2 });
-  await p.fill('#name', 'My advert'); await take(p); assert.equal(await p.locator('#clean').getAttribute('aria-checked'), 'true'); await p.click('#clean'); assert.equal(await p.locator('#clean').getAttribute('aria-checked'), 'false'); await p.click('#clean'); await p.getByRole('button', { name: 'Characters' }).click(); await p.getByRole('button', { name: 'Robot' }).click(); await p.click('#adjust'); await p.waitForTimeout(300); await shot(p, 'v2-phone');
+  await take(p); await p.fill('#name', 'My advert'); await p.click('#tab-edit'); assert.equal(await p.locator('#clean').getAttribute('aria-checked'), 'true'); await p.click('#clean'); assert.equal(await p.locator('#clean').getAttribute('aria-checked'), 'false'); await p.click('#clean'); await p.click('#tab-voice'); await p.getByRole('button', { name: 'Robot' }).click(); await p.waitForTimeout(300); await shot(p, 'v2-phone');
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#send')]); assert.equal(d.suggestedFilename(), '01-my-advert.wav'); await p.getByText('Downloaded.').waitFor();
   assert.deepEqual(errors, []); fs.rmSync(dir, { recursive: true }); await browser.close(); web.close(); console.log('all passed');

@@ -69,69 +69,80 @@ function draw(){
   sel.value = scriptId; sel.disabled = busy();
   $('write').hidden = dest!=='download' || forFigma; $('script').hidden = !scripts.length; $('pick').hidden = !scripts.length && $('write').hidden;
   $('write').textContent = own.some(s=>s.id===scriptId) ? 'Edit script' : 'Write a script'; $('write').disabled = busy();
-  $('paper').hidden = !writing; for(const id of ['stage','script_','bar']) $(id).hidden = !!writing; if(writing) $('pick').hidden=true;
+  $('paper').hidden = !writing; for(const id of ['stage','bar']) $(id).hidden = !!writing; if(writing) $('pick').hidden=true;
   const L = line(), all = lines(), i = all.indexOf(L), t = L && chosen(scriptId,L.id), s = L && sentOf(scriptId,L.id);
   const live = mode==='live';
   $('stage').className = live ? 'live' : '';
   $('where').textContent = live ? 'Recording' : mode==='paused' ? 'Paused' : isFree() ? '' : L ? (L.character?L.character+' · ':'')+'Line '+(i+1)+' of '+all.length : '';
-  $('words').hidden = isFree(); $('name').hidden = !isFree();
+  const fresh = !t&&!s&&mode!=='live'&&mode!=='paused'&&mode!=='saving', named = isFree()&&!!(t||L?.text);
+  $('words').hidden = named; $('title').hidden = !named; $('stage').classList.toggle('fresh',fresh); $('stage').classList.toggle('on',mode!=='idle');
   say(L,t||s); $('words').className = L?.text?.length>80 ? 'long' : '';
   if(isFree() && document.activeElement!==$('name')) $('name').value = L?.text || '';
   $('note').textContent = notes[lineId] || notes.all || tooLong(t) || '';
   acts(L,t,s);
   const ts = L ? takesOf(scriptId,L.id) : [];
   $('takes').replaceChildren();
-  if(t && mode==='idle'){
-    if(ts.length>1){ const g = document.createElement('div'); g.className='seg'; g.setAttribute('role','group'); g.setAttribute('aria-label','Choose which take to send'); g.innerHTML='<span class="thumb"></span>';
-      ts.forEach((x,n)=>{ const b = document.createElement('button'); b.textContent='Take '+(n+1); b.setAttribute('aria-pressed',x===t); b.disabled = sending;
-        b.onclick=()=>{ choice[key(scriptId,lineId)]=x.id; mem.set('choice',choice); quiet(); draw() }; g.append(b) }); $('takes').append(g); slide(g) }
-    if(!isSent(t)){ const b=document.createElement('button'); b.className='plain'; b.innerHTML=ICON.bin; b.append('Delete'); b.onclick=remove; b.disabled=!!sending; $('takes').append(b) } }
+  if(t && mode==='idle' && ts.length>1){ const g = document.createElement('div'); g.className='seg'; g.setAttribute('role','group'); g.setAttribute('aria-label','Choose which take to use'); g.innerHTML='<span class="thumb"></span>';
+    ts.forEach((x,n)=>{ const b = document.createElement('button'); b.textContent='Take '+(n+1); b.setAttribute('aria-pressed',x===t); b.disabled = sending;
+      b.onclick=()=>{ choice[key(scriptId,lineId)]=x.id; mem.set('choice',choice); quiet(); draw() }; g.append(b) }); $('takes').append(g); slide(g) }
+  $('del').disabled = !t || isSent(t) || busy(); $('start').hidden = !fresh; $('swap').disabled = busy(); mics(fresh||!!notes[lineId]);
   list(all); 
   $('file').disabled = busy() || !L;
   const n = unsent().length;
   $('send').disabled = !n || busy();
-  $('send').textContent = sending || verb(n);
-  drawFx(t); drawClean(t); drawEdit(t);
+  $('send').textContent = sending || verb(n); $('send').hidden = !n && !sending;
+  drawSide(t,all); drawFx(t); drawClean(t); drawEdit(t);
   if(!live) $('stage').style.removeProperty('--lv');
   $('seek').hidden = mode!=='idle' || !(t||s);
   paint(); time();
 }
 
 /* The white pill behind the chosen option slides to it. */
-const slide = g => { const on=g.querySelector('[aria-pressed=true]'), p=g.querySelector('.thumb'); if(on&&on.offsetWidth) Object.assign(p.style,{width:on.offsetWidth+'px',height:on.offsetHeight+'px',translate:on.offsetLeft+'px '+on.offsetTop+'px'}) };
+const slide = g => { const on=g.querySelector('[aria-pressed=true],[aria-selected=true]'), p=g.querySelector('.thumb'); if(on&&on.offsetWidth) Object.assign(p.style,{width:on.offsetWidth+'px',height:on.offsetHeight+'px',translate:on.offsetLeft+'px '+on.offsetTop+'px'}) };
 const NAMES = {child:'Child',narrator:'Narrator',story:'Storyteller',radio:'Radio host',podcast:'Podcast',promo:'Promo',trailer:'Movie trailer',stadium:'Stadium',cartoon:'Cartoon',giant:'Giant',whisper:'Whisper',phone:'Phone call',megaphone:'Megaphone',mine:'My voice',woman:'Woman',man:'Man',oldwoman:'Old woman',oldman:'Old man',robot:'Robot',tune:'Auto-tune'};
 const KNOBS = [['pitch','Pitch',-12,12,1],['size','Depth',-10,10,1],['bass','Bass',-6,12,1],['bright','Brightness',-10,10,1],['tune','Tuning',0,100,10],['speed','Speed',-10,10,1]];
-let open = false, knobTimer;
-/* The voices in three groups. Your own voice leads each one, so it is always one press away. */
-const KINDS = {People:['mine','woman','man','child','oldwoman','oldman'],Marketing:['mine','narrator','story','radio','podcast','promo','trailer','stadium'],Characters:['mine','robot','tune','cartoon','giant','whisper','phone','megaphone']};
-let kind = 'People', kindFor;
-$('kinds').append(...Object.keys(KINDS).map(k=>{ const b=document.createElement('button'); b.textContent=k; b.onclick=()=>{ kind=k; draw() }; return b }));
-$('voices').append(...Object.entries({mine:'',...NAMES}).map(([k])=>[k,NAMES[k]]).map(([k,n])=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.v=k; b.onclick=()=>setFx({voice:k}); return b }));
+let knobTimer;
+/* Each voice has its own small wave: how thick, how high and how uneven its bars are. [thickness, heights, how far each bar is shifted] */
+const BARS = {mine:null,woman:[2.6,[6,14,9,22,12,24,10,16,7]],man:[5.5,[10,20,26,16,9]],child:[2.8,[7,11,7,13,7,11,7],[3,-5,3,-6,3,-5,3]],oldwoman:[2.6,[9,12,9,13,9,12,9,11],[-3,2,-2,3,-3,2,-2,3]],oldman:[4.4,[12,16,12,17,12],[-3,3,-3,3,-2]],
+  narrator:[3.4,[9,15,20,20,15,9]],story:[3.4,[4,9,16,24,15,20,8]],radio:[4.4,[20,26,16,26,20]],podcast:[3.4,[12,22,12,0,12,22,12]],promo:[4.4,[10,24,13,28,18]],trailer:[6.5,[28,9,9,28]],stadium:[3.8,[28,20,14,9,5,2]],
+  robot:[4,[10,22,10,22,10,22]],tune:[4,[6,6,6,6,6,6],[9,3,3,-3,-9,-9]],cartoon:[4.4,[9,9,9,9,9],[7,-7,7,-7,7]],giant:[9.5,[17,28,17]],whisper:[3.2,[.1,.1,.1,.1,.1,.1,.1]],phone:[2.6,[11,11,7,11,11,7,11,11]],megaphone:[4,[5,9,15,21,28]]};
+const markOf = k => { const b=BARS[k]; if(!b) return '<svg viewBox="8 12 48 40" style="stroke-width:5"><path d="M14 17v30M23 18v9M32 27.500v9M41 37v9M50 17v30"/></svg>';
+  const [w,h,y=[]]=b, gap=Math.max(w+2.600,6), x0=26-(h.length-1)*gap/2; return '<svg viewBox="0 0 52 30" style="stroke-width:'+w+(k==='robot'?';stroke-linecap:butt':'')+'"><path d="'+h.map((v,i)=>{ const n=k==='robot'?v:Math.max(.1,v-w), c=15+(y[i]||0); return v?'M'+(x0+i*gap)+' '+(c-n/2)+'v'+n:'' }).join('')+'"/></svg>' };
+/* The voices in three groups, with your own voice first. */
+const KINDS = {'':['mine'],People:['woman','man','child','oldwoman','oldman'],Marketing:['narrator','story','radio','podcast','promo','trailer','stadium'],Characters:['robot','tune','cartoon','giant','whisper','phone','megaphone']};
+$('fx').append(...Object.entries(KINDS).map(([k,vs])=>{ const s=document.createElement('section'), g=document.createElement('div'); if(k){ const h=document.createElement('h2'); h.textContent=k; s.append(h) }
+  g.setAttribute('role','group'); g.setAttribute('aria-label',k||'Your own voice'); g.append(...vs.map(v=>{ const b=document.createElement('button'); b.innerHTML=markOf(v); b.append(NAMES[v]); b.dataset.v=v; b.onclick=()=>setFx({voice:v}); return b })); s.append(g); return s }));
+/* One panel, up to three tabs. A script opens on its lines, anything else on the voices. */
+let tab = {script:'lines',free:'voice'};
+const TABS = {lines:['Lines','script_'],voice:['Voice','fx'],edit:['Edit','change']};
+$('tabs').append(...Object.entries(TABS).map(([k,[n,id]])=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.t=k; b.id='tab-'+k; b.setAttribute('role','tab'); b.setAttribute('aria-controls',id); $(id).setAttribute('role','tabpanel'); $(id).setAttribute('aria-labelledby',b.id); b.onclick=()=>pickTab(k); return b }));
+function pickTab(k){ tab[isFree()?'free':'script']=k; draw(); $('panel').scrollTop=0 }
+$('tabs').onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key], bs=[...$('tabs').querySelectorAll('button:not([hidden])')], i=bs.indexOf(document.activeElement); if(!d||i<0) return; e.preventDefault(); const b=bs[(i+d+bs.length)%bs.length]; pickTab(b.dataset.t); b.focus() };
+function drawSide(t,all){ const can={lines:all.length>1,voice:!!t,edit:!!t}, ks=Object.keys(can).filter(k=>can[k]); let on=tab[isFree()?'free':'script']; if(!can[on]) on=ks[0];
+  $('side').hidden=!ks.length||!!writing; $('tabs').hidden=ks.length<2; $('desk').classList.toggle('wide',ks.length>0&&!writing); $('panel').inert=mode!=='idle';
+  for(const b of $('tabs').querySelectorAll('button')){ b.hidden=!can[b.dataset.t]; b.disabled=mode!=='idle'; b.setAttribute('aria-selected',b.dataset.t===on); b.tabIndex=b.dataset.t===on?0:-1 }
+  for(const k in TABS) $(TABS[k][1]).hidden=k!==on; slide($('tabs')) }
+$('del').innerHTML=ICON.bin; $('del').append('Delete take'); $('del').onclick=()=>remove(); $('swap').onclick=()=>$('file').click();
 $('knobs').append(...KNOBS.map(([k,n,lo,hi,step])=>{ const l=document.createElement('label'); l.innerHTML='<span></span><output></output><input type="range">'; l.children[0].textContent=n;
   Object.assign(l.children[2],{min:lo,max:hi,step}); l.children[2].dataset.k=k;
   l.children[2].oninput=e=>{ show(l,+e.target.value); clearTimeout(knobTimer) }; l.children[2].onchange=e=>{ const v=+e.target.value; knobTimer=setTimeout(()=>setFx({[k]:v}),150) }; return l }));
 const show = (l,v) => { l.children[1].textContent = l.children[2].min<0&&v>0 ? '+'+v : v };
-$('adjust').onclick=()=>{ open=!open; draw() };
 $('reset').onclick=()=>setFx(Voice.PLAIN);
-function drawFx(t){
-  $('fx').hidden = $('adjust').hidden = mode!=='idle' || !t; if($('fx').hidden) $('reset').hidden=true; if(!t) return; const f={...Voice.PLAIN,...t.fx};
-  if(kindFor!==t.id+f.voice){ kindFor=t.id+f.voice; if(!KINDS[kind].includes(f.voice)) kind=Object.keys(KINDS).find(k=>KINDS[k].includes(f.voice))||'People' }
-  for(const b of $('kinds').querySelectorAll('button')) b.setAttribute('aria-pressed',b.textContent===kind);
-  slide($('kinds')); KINDS[kind].forEach((k,i)=>{ $('voices').querySelector('[data-v='+k+']').style.order=i });
-  $('voices').querySelector('.thumb').hidden=!KINDS[kind].includes(f.voice);
-  for(const b of $('voices').querySelectorAll('button')){ b.hidden=!KINDS[kind].includes(b.dataset.v); b.setAttribute('aria-pressed',b.dataset.v===f.voice); b.disabled=!!sending }
-  slide($('voices')); $('knobs').hidden=!open; $('adjust').setAttribute('aria-expanded',open); $('adjust').lastChild.textContent=open?'Close':'Adjust';
+function drawFx(t){ if(!t) return; const f={...Voice.PLAIN,...t.fx};
+  for(const b of $('fx').querySelectorAll('button')){ b.setAttribute('aria-pressed',b.dataset.v===f.voice); b.disabled=!!sending }
   for(const l of $('knobs').children){ const i=l.children[2]; if(i!==document.activeElement||+i.value===f[i.dataset.k]||!t.fx) i.value=f[i.dataset.k]; i.disabled=!!sending; show(l,+i.value) }
-  $('reset').hidden=mode!=='idle'||!KNOBS.some(([k])=>f[k]!==Voice.PLAIN[k]); $('reset').disabled=!!sending }
+  $('reset').disabled=!!sending||!KNOBS.some(([k])=>f[k]!==Voice.PLAIN[k]) }
 /* Noise removal is on for new recordings and off for added files, which may be music. The recording itself is kept as it was, so it can be switched either way. */
-function drawClean(t){ const b=$('clean'); b.hidden=mode!=='idle'&&mode!=='asking'; b.disabled=busy()||working; b.setAttribute('aria-checked',t?!!t.clean:mem.get('clean',true)) }
+function drawClean(t){ const b=$('clean'); b.disabled=busy()||working; b.setAttribute('aria-checked',t?!!t.clean:mem.get('clean',true)) }
 $('clean').onclick=async()=>{ const t=chosen(scriptId,lineId), on=$('clean').getAttribute('aria-checked')!=='true'; if(!t||t.source!=='file') mem.set('clean',on); if(!t) return draw();
   t.clean=on; t.noisy=!on; $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() };
 /* Tighten pauses closes long gaps. Fit to length shows only when a line has a time and the take runs past it. Both leave the recording as it was. */
 const spanOf = t => made?.id===stamp(t) ? made.length : (t.span||t.duration)/Voice.pace(t.fx);
 function tooLong(t){ const goal=t&&mode==='idle'&&!working&&goalOf(t), s=goal&&spanOf(t); if(!goal||!over(s,goal)) return ''; const n=v=>+v.toFixed(1)+' s', head='This take is '+n(s)+' and the line has '+n(goal)+'.';
   return s/(t.fit&&made?.id===stamp(t)?1:Edit.GENTLE)>goal*1.02+.05 ? head+(t.tight?' Record it again, a little faster or with fewer words.':' Tighten the pauses, or read it a little faster.') : head }
-function drawEdit(t){ const goal=t?goalOf(t):0; for(const [id,on,hide] of [['tight',t?.tight,!t],['fit',t?.fit,!t||!goal||!(t.fit||over(spanOf(t),goal))]]){ const b=$(id); b.hidden=hide||mode!=='idle'; b.disabled=!!sending||working; b.setAttribute('aria-checked',!!on) } $('fit').lastChild.textContent='Fit to '+goal+' s' }
+function drawEdit(t){ const goal=t?goalOf(t):0; for(const [id,on,hide] of [['tight',t?.tight,false],['fit',t?.fit,!goal]]){ const b=$(id); b.hidden=hide; b.disabled=!!sending||working; b.setAttribute('aria-checked',!!on) } $('fit').firstChild.textContent='Fit to '+goal+' s';
+  /* When a take runs past its time, the next thing that would help is offered right under the message. */
+  const next=tooLong(t)&&$('note').textContent===tooLong(t)&&(!t.tight?'tight':!t.fit?'fit':''); $('fix').hidden=!next; if(next){ $('fix').textContent=next==='tight'?'Tighten pauses':'Fit to '+goal+' s'; $('fix').onclick=()=>$(next).click() } }
 for(const id of ['tight','fit']) $(id).onclick=async()=>{ const t=chosen(scriptId,lineId); if(!t||busy()||working) return; t[id]=!t[id]; if(t.source!=='file') mem.set(id,t[id]); $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() };
 
 /* A character keeps one voice through the whole script: change it on one line and every line they say follows. */
@@ -140,7 +151,7 @@ const partOf = (s,l) => { const c=l?.character, v=voiceOf(l?.voice||(c&&s?.cast?
 /* The words on the stage. While a take plays, the word being said turns red. */
 let shown='', marks=[];
 const heard = w => /[\p{L}\p{N}]/u.test(w);
-function say(L,t){ const text=L?L.text:loaded?'':'Loading your script'; if(shown===text) return; shown=text; marks=[]; const box=document.createElement('span'); box.append(...text.split(/(\s+)/).map(w=>{ if(!heard(w)) return w; const e=document.createElement('span'); e.textContent=w; marks.push(e); return e })); $('words').replaceChildren(box) }
+function say(L,t){ const text=isFree()?'What do you want to say?':L?L.text:loaded?'':'Loading your script'; if(shown===text) return; shown=text; marks=[]; const box=document.createElement('span'); box.append(...text.split(/(\s+)/).map(w=>{ if(!heard(w)) return w; const e=document.createElement('span'); e.textContent=w; marks.push(e); return e })); $('words').replaceChildren(box) }
 function follow(){ const t=current(), ws=t&&(t.buf?made?.id===stamp(t)&&made.words:t.words), now=ws&&audioFor&&(audio.currentTime>0||!audio.paused)?ws.findLastIndex(w=>w.start<=audio.currentTime+.04):-1; marks.forEach((e,i)=>e.classList.toggle('now',i===now)) }
 
 async function setFx(o){ const t=chosen(scriptId,lineId); if(!t||busy()) return; clearTimeout(knobTimer);
@@ -151,7 +162,7 @@ async function setFx(o){ const t=chosen(scriptId,lineId); if(!t||busy()) return;
 function acts(L,t,s){
   const A = [];
   if(mode==='live') A.push(['Pause','pause',pause],['Stop','stop',stop,'main']);
-  else if(mode==='paused') A.push(['Continue','rec',resume,'main rec'],['Stop','stop',stop]);
+  else if(mode==='paused') A.push(['Stop','stop',stop],['Continue','rec',resume,'main rec']);
   else if(mode==='asking') A.push(['Opening the microphone','rec',null,'main rec']);
   else if(mode==='saving') A.push(['Saving','stop',null,'main']);
   else if(t||s){ const more = lines().indexOf(L) < lines().length-1;
@@ -219,9 +230,10 @@ async function keep(){
   const secs = mode==='saving' ? before : spent(); mode='saving'; release();
   await save(new Blob(chunks,{type:recorder.mimeType}), secs, 'recorded'); chunks=[];
 }
+let many = false; const mics = on => { $('mic').hidden = !many || !on };
 async function listMics(){ try{
   const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
-  $('mic').hidden = ds.length<2; $('mics').replaceChildren(...ds.map((d,i)=>new Option(d.label||'Microphone '+(i+1),d.deviceId)));
+  many = ds.length>1; draw(); $('mics').replaceChildren(...ds.map((d,i)=>new Option(d.label||'Microphone '+(i+1),d.deviceId)));
   const on = stream?.getAudioTracks()[0]?.getSettings().deviceId; if(on) $('mics').value=on }catch{} }
 $('mics').onchange = e => mem.set('mic',e.target.value);
 
@@ -240,9 +252,11 @@ async function save(blob, secs, source){
   if(!await idb('put',t)) notes[lineId]=(notes[lineId]||'')+' This browser can’t keep it after you close the page, so '+(dest==='download'?(forFigma?'copy':'download'):'send')+' it before you leave.';
   mode='idle'; draw();
 }
+/* An app's own file name (dates, codes, underscores) is not a title. Keep the readable words, or say what it is. */
+const tidy = name => { const v=name.replace(/\.[^.\s]{2,4}$/,''); if(!/_|\d{4}-\d\d|[\[\]]|\d{6}/.test(v)) return v; const words=v.replace(/\[[^\]]*\]?/g,' ').replace(/\d[\dT:_-]{4,}/g,' ').split(/[\s_]+/).filter(w=>/^\p{L}+$/u.test(w)); return /eleven|whatsapp|record|audio|ptt|voice/i.test(v)||!words.length ? 'Added audio' : words.join(' ') };
 $('file').onchange = async e => { const f=e.target.files[0]; e.target.value=''; if(!f||!line()) return; quiet(); delete notes[lineId];
   if(f.size>20*1024*1024){ notes[lineId]='That file is over 20 MB. Send a shorter one.'; return draw() }
-  if(isFree()&&!line().text){ line().text=f.name.replace(/\.[^.]+$/,''); mem.set('free',freeLines) }
+  if(isFree()&&!line().text){ line().text=tidy(f.name); mem.set('free',freeLines) }
   mode='saving'; draw(); await save(f,0,'file') };
 async function remove(){ const t=chosen(scriptId,lineId); if(!t) return; quiet(); takes=takes.filter(x=>x!==t); delete choice[key(scriptId,lineId)]; mem.set('choice',choice); delete notes[lineId];
   draw(); await idb('delete',t.id) }
@@ -365,7 +379,7 @@ host.ready?.({write:(title,text)=>busy()||write(null,title,text),add:(title,text
 
 $('script').onchange=e=>{ quiet(); scriptId=e.target.value; lineId=null; $('said').textContent=''; draw() };
 $('name').oninput=e=>{ const L=line(); if(L){ L.text=e.target.value; mem.set('free',freeLines); list(lines()) } };
-function add(){ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id); $('name').focus() }
+function add(){ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id) }
 addEventListener('beforeunload',e=>{ if(mode==='live'||mode==='paused'||sending) e.preventDefault() });
 
 /* A script can come in the link itself: #title=My+advert&cast=Ada:woman&line=4|@Ada|First+line&line=Second+line (4 is its seconds, Ada is who says it). The part after # never leaves the browser. */
@@ -377,7 +391,7 @@ function fromLink(){
 addEventListener('hashchange',()=>{ if(dest==='download'&&!busy()){ quiet(); fromLink(); draw() } });
 
 (async()=>{
-  takes = await idb('getAll'); draw();
+  takes = await idb('getAll'); for(const l of freeLines) if(l.text&&takes.some(t=>t.script===FREE&&t.line===l.id&&t.source==='file')) l.text=tidy(l.text); draw();
   if(dest==='download' && ['localhost','127.0.0.1'].includes(location.hostname)) try{ const q=await fetch('api/session'); if(q.ok){ const d=await q.json(); if(d.app==='na-my-voice'){ dest='project'; scripts=d.scripts; sent=d.recordings } } }catch{}
   if(dest==='download') fromLink();
   $('get').hidden = dest!=='download' || !!host.ready || forFigma;

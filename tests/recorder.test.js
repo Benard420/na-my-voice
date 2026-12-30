@@ -76,7 +76,7 @@ const stub = script => {
   assert.equal(await p.evaluate(() => [...window.__docs].filter(([k, v]) => v.parts && v.order === 1).length), 1);
 
   // Something else: name it, record it, send it when no Claude session is listening.
-  await p.selectOption('#script', 'other'); await p.fill('#name', 'Radio jingle'); await take(p, 700); await shot(p, '8-other');
+  await p.selectOption('#script', 'other'); await take(p, 700); await p.fill('#name', 'Radio jingle'); await shot(p, '8-other');
   await p.evaluate(() => window.__noClaude = true); await p.click('#send'); await p.getByText('My recordings are in').waitFor();
 
   // Microphone refused: says so, and a file still works. (Phone size, dark.)
