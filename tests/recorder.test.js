@@ -50,7 +50,7 @@ const stub = script => {
   await shot(p, '4-review');
 
   // Play, seek, pause.
-  await press(p, 'Play'); await p.waitForTimeout(900); await press(p, 'Pause'); assert.match(await p.innerText('#time'), /^0:01/);
+  await press(p, 'Play'); await p.locator('#acts').getByText('Pause', { exact: true }).waitFor(); await p.waitForTimeout(900); await press(p, 'Pause'); assert.match(await p.innerText('#time'), /^0:01/);
   await p.locator('#seek').evaluate(e => { e.value = 0; e.dispatchEvent(new Event('input')) }); await p.waitForTimeout(100); assert.match(await p.innerText('#time'), /^0:00/);
 
   // A second take can be chosen, and the first is kept.
@@ -68,7 +68,7 @@ const stub = script => {
   const heads = docs.filter(([k, v]) => v.parts); assert.equal(heads.length, 2);
   const [k, h] = heads.sort((a, b) => a[1].order - b[1].order)[0];
   const bytes = Buffer.from(Array.from({ length: h.parts }, (_, i) => docs.find(d => d[0] === k + '/parts/' + i)[1].data).join(''), 'base64');
-  assert.equal(bytes.length, h.bytes); assert(h.duration > 2.5, 'the chosen first take was sent');
+  assert.equal(bytes.length, h.bytes); assert.equal(h.clean, true); assert.equal(Buffer.from(Array.from({ length: h.original.parts }, (_, i) => docs.find(d => d[0] === k + '/parts/original-' + i)[1].data).join(''), 'base64').length, h.original.bytes, 'the untouched recording goes too'); assert(h.duration > 2.5, 'the chosen first take was sent');
   if (out) { fs.writeFileSync(path.join(out, 'sent.webm'), bytes); fs.writeFileSync(path.join(out, 'docs.json'), JSON.stringify(docs)) }
 
   // Sending a new take of the same line replaces the old one.

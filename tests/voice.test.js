@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert'), http = require('http'), { spawn } = require('child_process');
 const html = fs.readFileSync(path.join(__dirname, '../skills/na-my-voice/recorder/index.html'), 'utf8'), out = process.argv[2];
 const Voice = new Function(html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1] + ';return Voice')();
+const Noise = new Function(html.match(/<script id="noise">([\s\S]*?)<\/script>/)[1] + ';return Noise')();
 const sr = 48000, middle = a => { const s = Array.from(a).filter(Boolean).sort((x, y) => x - y); return s[s.length >> 1] };
 const near = (a, b, by, what) => assert(Math.abs(a / b - 1) < by, `${what}: ${a} is not near ${b}`);
 
@@ -26,6 +27,11 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
   }
   for (const x of [new Float32Array(0), new Float32Array(300), new Float32Array(sr)]) assert((await Voice.change(x, sr, { voice: 'oldman' })).every(isFinite), 'silence and very short takes are fine');
 
+  // Noise removal: a hum and hiss under the voice go down by at least 15 dB in the gaps, the voice stays, and the length is the same.
+  { const x = speech(150, 6), n = x.map((v, i) => v + .012 * Math.sin(i / sr * 2 * Math.PI * 100) + .006 * (Math.random() * 2 - 1)), y = await Noise.clean(n, sr); assert.equal(y.length, n.length);
+    const gap = a => { let s = 0; for (let k = 3; k < 6; k++) for (let i = (k + .9) * sr; i < (k + .99) * sr; i++) s += a[i | 0] ** 2; return 10 * Math.log10(s + 1e-12) }, all = a => 10 * Math.log10(a.reduce((s, v) => s + v * v, 0));
+    assert(gap(n) - gap(y) > 15, 'noise goes down'); assert(y.every(s => Math.abs(s) <= .98)); assert((await Noise.clean(new Float32Array(sr), sr)).every(v => v === 0), 'silence stays silent'); }
+
   // The page, saving into a folder.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'voice-')), port = 4791, script = path.join(dir, 's.json');
   fs.writeFileSync(script, JSON.stringify({ title: 'Test film', lines: [{ text: 'First line' }, { text: 'Second line' }] }));
@@ -44,14 +50,14 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
   await p.locator('#acts').getByRole('button', { name: 'Next line' }).click(); await take(p); await p.getByRole('button', { name: 'My voice', pressed: true }).waitFor();   // each take has its own
   await p.getByText('Save 2 recordings to your project').click(); await p.getByText('Saved. Go back').waitFor(); assert.equal(await ended, 0, 'stops after saving');
   const list = JSON.parse(fs.readFileSync(path.join(dir, 'out/recordings.json'))); assert.deepEqual(list.map(r => r.file), ['01-first-line.wav', '02-second-line.wav']);
-  assert.equal(list[0].voice.voice, 'oldwoman'); assert.equal(list[0].voice.bass, 6); assert.equal(list[1].voice, undefined);
+  assert.equal(list[0].voice.voice, 'oldwoman'); assert.equal(list[0].voice.bass, 6); assert.equal(list[1].voice, undefined); assert.equal(list[0].clean, true);
   for (const r of list) { const w = fs.readFileSync(path.join(dir, 'out', r.file)); near((w.length - 44) / 2 / w.readUInt32LE(24), r.duration, .02, 'length of ' + r.file) }
   assert(list[0].duration > 1.6, 'old woman is slower than the take'); assert.match(said, /Saved .*01-first-line/);
 
   // Opened as a plain web page: a changed voice downloads as WAV.
   const web = http.createServer((q, r) => { if (q.url !== '/') { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(html) }).listen(0);
   p = await go('http://localhost:' + web.address().port, { viewport: { width: 375, height: 760 }, colorScheme: 'dark', deviceScaleFactor: 2 });
-  await p.fill('#name', 'My advert'); await take(p); await p.getByRole('button', { name: 'Robot' }).click(); await p.click('#adjust'); await p.waitForTimeout(300); await shot(p, 'v2-phone');
+  await p.fill('#name', 'My advert'); await take(p); assert.equal(await p.locator('#clean').getAttribute('aria-checked'), 'true'); await p.click('#clean'); assert.equal(await p.locator('#clean').getAttribute('aria-checked'), 'false'); await p.click('#clean'); await p.getByRole('button', { name: 'Characters' }).click(); await p.getByRole('button', { name: 'Robot' }).click(); await p.click('#adjust'); await p.waitForTimeout(300); await shot(p, 'v2-phone');
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#send')]); assert.equal(d.suggestedFilename(), '01-my-advert.wav'); await p.getByText('Downloaded.').waitFor();
   assert.deepEqual(errors, []); fs.rmSync(dir, { recursive: true }); await browser.close(); web.close(); console.log('all passed');

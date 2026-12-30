@@ -14,7 +14,8 @@ AI voices cost credits, and few of them sound like where you are from. If you ca
 
 - Shows your script one line at a time, or records freely.
 - Record, pause, continue, play back, and keep every take until you choose one.
-- Changes how you sound: Woman, Man, Old woman, Old man, Robot, Auto-tune. Fine-tune it with Pitch, Depth, Bass, Brightness, Tuning and Speed.
+- Removes background noise such as a fan or a generator. It is on for new recordings, and one switch brings the untouched recording back.
+- Changes how you sound, in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone). Fine-tune it with Pitch, Depth, Bass, Brightness, Tuning and Speed.
 - Hands the audio to your assistant, or downloads it as WAV.
 
 It does not change your accent, clone your voice, or turn typed words into speech.

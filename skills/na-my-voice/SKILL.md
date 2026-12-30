@@ -44,7 +44,9 @@ If there is a script, write it first. Only the words to be spoken go in `text`, 
 
 ## What the voice controls do
 
-Woman, Man, Old woman, Old man, Robot and Auto-tune, plus Pitch, Depth, Bass, Brightness, Tuning and Speed. They work on the person's device with ordinary sound processing. They do not change an accent: the accent is the speaker's own, which is the point. If someone asks for a different accent, say that this tool cannot do it.
+Background noise is removed from new recordings unless the person turns off **Remove noise**. When recordings are sent to Claude, the untouched original comes along too.
+
+The voices are in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone), plus Pitch, Depth, Bass, Brightness, Tuning and Speed. They work on the person's device with ordinary sound processing. They do not change an accent: the accent is the speaker's own, which is the point. If someone asks for a different accent, say that this tool cannot do it.
 
 ## Rules
 

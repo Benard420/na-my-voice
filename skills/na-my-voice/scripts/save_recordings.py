@@ -21,7 +21,8 @@ def main(out, heads_file, *part_files):
     folder = pathlib.Path(out)
     folder.mkdir(parents=True, exist_ok=True)
     for h, f in zip(heads, part_files):
-        parts = sorted(rows(f), key=lambda r: int(r["id"]))
+        found = rows(f)
+        parts = sorted((r for r in found if r["id"].isdigit()), key=lambda r: int(r["id"]))
         audio = base64.b64decode("".join(p["data"]["data"] for p in parts))
         if len(audio) != h["bytes"]:
             sys.exit(f"{f}: {len(audio)} bytes, expected {h['bytes']}. The parts are incomplete or in the wrong order.")
@@ -30,6 +31,15 @@ def main(out, heads_file, *part_files):
         path = folder / f"{int(h['order']):02d}-{slug}.{ext}"
         path.write_bytes(audio)
         print(f"{path}\t{h['duration']} s\t{h['text']}")
+        first = h.get("original")  # sent along with a cleaned or changed one: the recording as it was spoken
+        if first:
+            raw = sorted((r for r in found if r["id"].startswith("original-")), key=lambda r: int(r["id"][9:]))
+            audio = base64.b64decode("".join(p["data"]["data"] for p in raw))
+            if len(audio) != first["bytes"]:
+                sys.exit(f"{f}: the original recording is incomplete.")
+            path = folder / f"{int(h['order']):02d}-{slug}-original.{EXT.get(first['mime'].split(';')[0], 'audio')}"
+            path.write_bytes(audio)
+            print(f"{path}\toriginal")
 
 
 if __name__ == "__main__":
