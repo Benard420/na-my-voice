@@ -69,9 +69,9 @@ canvas{color:var(--played);width:100%;height:100%;display:block}
 .thumb{position:absolute;left:0;top:0;border-radius:22px;background:var(--thumb);box-shadow:0 1px 3px #0000001f;transition:translate .42s var(--spring),width .3s,height .3s}
 #kinds{grid-template-columns:repeat(3,1fr);background:none;padding:0}#kinds button{padding:0 18px}#kinds .thumb{background:var(--fill);box-shadow:none}
 #voices{max-width:736px;display:flex;flex-wrap:wrap;justify-content:center}#voices button{padding:0 10px;font-size:15px}
-#clean i{position:relative;width:40px;height:24px;border-radius:99px;background:light-dark(#8e8786,#5d5555);transition:background-color .2s}
-#clean i::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:translate .3s var(--spring)}
-#clean[aria-checked=true] i{background:var(--rec)}#clean[aria-checked=true] i::before{translate:16px 0}
+.sw i{position:relative;width:40px;height:24px;border-radius:99px;background:light-dark(#8e8786,#5d5555);transition:background-color .2s}
+.sw i::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:translate .3s var(--spring)}
+.sw[aria-checked=true] i{background:var(--rec)}.sw[aria-checked=true] i::before{translate:16px 0}
 #takes .seg{grid-auto-flow:column;grid-auto-columns:1fr}
 #knobs{width:100%;max-width:640px;display:grid;grid-template-columns:1fr 1fr;gap:4px 36px;padding:8px 0 0}
 #knobs label{display:grid;grid-template-columns:1fr auto;font-weight:500;font-size:15px;text-align:left}
@@ -92,6 +92,15 @@ canvas{color:var(--played);width:100%;height:100%;display:block}
 .live #acts i{background:#ffffff2e}.live #acts .main i{background:#fff;color:#171515}
 #tools{min-height:52px;margin-top:8px}
 #takes{display:contents}
+#pick{display:flex;align-items:center;gap:8px}#pick select:only-child{flex:none}
+#words .now{color:var(--played)}
+#lines b{font-weight:600;margin-right:.45em}
+#paper{display:grid;gap:12px;background:var(--card);border-radius:36px;box-shadow:var(--lift);padding:var(--pad)}
+#ptitle,#ptext{width:100%;border:0;border-radius:20px;background:var(--fill);padding:16px 20px;box-shadow:inset 0 0 0 1px light-dark(#8e8786,#7d7473);font:inherit;color:inherit}
+#ptitle{height:56px;font-weight:600;text-align:center}#ptext{resize:none;field-sizing:content;min-height:15em;max-height:60dvh;line-height:1.6}
+#ptitle::placeholder,#ptext::placeholder{color:var(--soft);font-weight:400}
+#phow{margin:0 auto;max-width:34em;font-size:15px;color:var(--soft);text-wrap:balance}
+#puse{background:var(--solid);color:var(--on)}
 .file{position:relative}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .file:has(:disabled){visibility:hidden}
@@ -116,6 +125,7 @@ footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-off
   #stage{min-height:max(600px,min(740px,100dvh - 146px))}#desk:has(#lines[hidden]) #stage{min-height:max(560px,min(720px,100dvh - 240px))}
   #lines:not([hidden]){position:absolute;inset:12px;overflow:auto;border-radius:24px}}
 #script_:has(#lines[hidden]){display:none}
+@media(max-width:999px){#said:not(:empty){width:fit-content;max-width:100%;padding:10px 20px;border-radius:22px;background:var(--card);box-shadow:var(--lift)}}
 @media(max-height:820px){#wave{height:88px}#acts{margin-top:10px}#fx{margin-top:14px}}
 @media(hover:hover){button:hover:not(:disabled),.file:hover{background:light-dark(#e4e4e6,#3a3535)}
   .plain:hover:not(:disabled),.file:hover{background:var(--fill)}
@@ -123,10 +133,10 @@ footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-off
   #acts button:hover:not(:disabled) i{background:light-dark(#e2e2e5,#3d3838)}#acts .main:hover:not(:disabled) i{background:light-dark(#332f2e,#fff)}#acts .rec:hover:not(:disabled) i{background:var(--rec2)}
   .live #acts button:hover:not(:disabled) i{background:#ffffff45}.live #acts .main:hover:not(:disabled) i{background:#ffeeeb}
   #lines button:hover:not(:disabled):not([aria-current=true]){background:var(--fill)}#lines [aria-current=true]:hover{background:var(--fill2)}
-  #send:hover:not(:disabled),#tell:hover{background:light-dark(#332f2e,#fff)}}
+  #send:hover:not(:disabled),#tell:hover,#puse:hover{background:light-dark(#332f2e,#fff)}}
 @media(max-width:640px){:root{--pad:20px}main{padding:8px 16px 0}
   #stage,#script_{border-radius:30px}#stage{min-height:560px}#wave{height:64px}#words{min-height:3em;padding:8px 0}#words:not(.long){font-size:28px}#fx{margin-top:12px}#acts{margin-top:12px}#time{font-size:24px;margin-top:6px}#acts{grid-auto-columns:104px}
-  h1{font-size:18px}
+  h1{font-size:18px}header:has(#write:not([hidden])):has(#script:not([hidden])) h1{font-size:0;gap:0}#pick{min-width:0}#write{flex:none}
   #voices{width:100%;min-height:148px;align-content:center}#voices button{flex:1 0 30%}
   #knobs{grid-template-columns:1fr}#send{width:100%}#tools{gap:4px}.plain,.file{padding:0 12px}}
 @media(min-width:641px) and (max-width:830px){#voices{max-width:480px}#voices button{flex:1 0 22%}}
@@ -136,8 +146,14 @@ footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-off
 <body>
 <main>
   <header><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><path d="M14 17v30M23 18v9M32 27.5v9M41 37v9M50 17v30"/></svg>Na My Voice</h1>
-  <div id="pick"><select id="script" aria-label="What to record"></select></div></header>
+  <div id="pick"><select id="script" aria-label="What to record"></select><button id="write" hidden></button></div></header>
   <div id="desk">
+  <form id="paper" hidden>
+    <input id="ptitle" maxlength="80" placeholder="Name this script" aria-label="Name this script" autocomplete="off">
+    <textarea id="ptext" rows="9" aria-label="The lines to record" aria-describedby="phow" placeholder="Ada: Is the road free?&#10;Tunde: Leave now, now. (3s)"></textarea>
+    <p id="phow">One line for each recording. A name and a colon gives the line to a character. A time in brackets, like (3s), is how long it has.</p>
+    <div class="row"><button id="pdrop" type="button" class="plain" hidden>Delete script</button><button id="pno" type="button" class="plain">Cancel</button><button id="puse">Use this script</button></div>
+  </form>
   <section id="stage" aria-label="Recorder">
     <div id="where"></div>
     <p id="words"></p>
@@ -153,7 +169,9 @@ footer a{color:inherit;display:inline-block;padding:10px 12px;text-underline-off
     <div id="acts"></div>
     <div id="tools" class="row">
       <div id="takes"></div>
-      <button id="clean" class="plain" role="switch" aria-checked="true"><i></i>Remove noise</button>
+      <button id="clean" class="plain sw" role="switch" aria-checked="true"><i></i>Remove noise</button>
+      <button id="tight" class="plain sw" role="switch" aria-checked="false" hidden><i></i>Tighten pauses</button>
+      <button id="fit" class="plain sw" role="switch" aria-checked="false" hidden><i></i><span></span></button>
       <button id="adjust" class="plain" aria-expanded="false" aria-controls="knobs" hidden><svg viewBox="3 4 18 16"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg><span></span></button><button id="reset" class="plain" hidden>Reset</button>
       <label class="file"><svg viewBox="3 3 18 18"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Add an audio file<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac"></label>
     </div>
@@ -385,14 +403,16 @@ const Voice = (() => {
     const B=Math.round(sr/500), n=Math.ceil(x.length/B)+1, g=new Float32Array(n).fill(1); for(let i=0;i<x.length;i++){ const v=Math.abs(x[i]); if(v>top){ const b=i/B|0; for(let j=Math.max(0,b-1);j<=b+1&&j<n;j++) g[j]=Math.min(g[j],top/v) } }
     for(let i=1;i<n;i++) g[i]=Math.min(g[i],g[i-1]+.03); for(let i=n-2;i>=0;i--) g[i]=Math.min(g[i],g[i+1]+.25); for(let i=0;i<x.length;i++){ const b=i/B|0, u=i%B/B; x[i]=Math.max(-top,Math.min(top,x[i]*(g[b]*(1-u)+(g[b+1]??1)*u))) } }
 
+  const pace = o => (VOICES[o?.voice]?.speed||1)*2**((o?.speed||0)/20)*(o?.rate||1);      // how many times quicker it comes out
+
   async function change(x, sr, o){
     if(!x.length) return x; o={...PLAIN,...o}; const v=VOICES[o.voice]||{}, hz=await pitch(x,sr), M=marks(x,sr,hz); await breathe();
-    const sorted=Array.from(hz).filter(Boolean).sort((a,b)=>a-b), mid=sorted[sorted.length>>1]||150, semis=2**((o.pitch+(v.semis||0))/12), speed=(v.speed||1)*2**(o.speed/20), tune=Math.max(v.tune||0,o.tune/100);
+    const sorted=Array.from(hz).filter(Boolean).sort((a,b)=>a-b), mid=sorted[sorted.length>>1]||150, semis=2**((o.pitch+(v.semis||0))/12), speed=pace(o), tune=Math.max(v.tune||0,o.tune/100);
     // The head size follows the voice asked for: a typical man is near 115 Hz, a typical woman near 205 Hz with a mouth about a sixth shorter.
     const own=Math.min(1,Math.max(0,Math.log2(mid/115)/Math.log2(205/115))), up=v.to?Math.max(v.to/mid,v.lift||0):1;
     const size=Math.min(v.wild?1.6:1.35,Math.max(v.wild?.58:.72,v.to?1.17**(v.head-own):1))*2**(-o.size/30), root=Math.round(69+12*Math.log2(mid*up*semis/440));
     const same=!v.to&&!v.robot&&!v.whisper&&!tune&&size===1&&speed===1&&semis===1, how={up:up*semis,size,range:v.range||1,mid,speed,old:v.old,tune,root,breath:v.breath||0,clear:v.tune?.6:0,whisper:v.whisper};
-    let out=same?Float32Array.from(x):v.robot?robot(x,sr,M,Math.min(150,Math.max(85,mid*.8))*semis,size,speed):v.soft&&!tune&&size===1?splice(x,sr,M,semis,speed):await rebuild(x,sr,M,how);
+    let out=same?Float32Array.from(x):v.robot?robot(x,sr,M,Math.min(150,Math.max(85,mid*.8))*semis,size,speed):(v.soft||(!v.to&&!v.whisper&&semis===1))&&!tune&&size===1?splice(x,sr,M,semis,speed):await rebuild(x,sr,M,how);
     if(v.tune){                                  // two more singers on the notes above and below, and a short echo
       const hi=await rebuild(x,sr,M,{...how,harm:2,size:size*1.03}), lo=await rebuild(x,sr,M,{...how,harm:-2,size:size*.98}), a=Math.round(sr*.013), b=Math.round(sr*.019), e=Math.round(sr*.12);
       const dry=out; out=new Float32Array(dry.length); for(let i=0;i<out.length;i++) out[i]=dry[i]+.34*(hi[i-a]||0)+.26*(lo[i-b]||0)+.16*(out[i-e]||0) }
@@ -406,7 +426,67 @@ const Voice = (() => {
     if(v.room||v.echo) out=space(out,sr,v.room||0,v.echo);
     shelf(out,sr,170,o.bass); shelf(out,sr,3500,o.bright,true); limit(out,sr,.95);
     return out }
-  return {VOICES, PLAIN, changed, change, pitch};
+  return {VOICES, PLAIN, changed, change, pitch, pace};
+})();
+</script>
+<script id="edit">
+/* Edits a take the way a sound editor would, on this device: finds the words of the script in the sound, closes long
+   pauses, takes out an "erm" that stands alone, and writes captions. No AI model and nothing is uploaded. */
+const Edit = (() => {
+  // Where there is speech, in slices of a hundredth of a second, and how hissy each slice is (an s or a t is, an "erm" is not).
+  function speech(x, sr){ const F=Math.round(sr/100), n=Math.floor(x.length/F), e=new Float32Array(n), z=new Float32Array(n);
+    for(let f=0;f<n;f++){ let s=0,c=0; for(let i=f*F;i<(f+1)*F;i++){ s+=x[i]*x[i]; if((x[i]>0)!==(x[i-1]>0)) c++ } e[f]=Math.sqrt(s/F); z[f]=c/F*sr/2 }
+    const by=Array.from(e).sort((a,b)=>b-a), said=by[Math.floor(n*.15)]||0, floor=by[Math.floor(n*.92)]||0, line=Math.max(said*.05,Math.min(floor*2.5,said*.3),1e-4), runs=[];
+    for(let f=0;f<n;f++) if(e[f]>line){ const last=runs.at(-1); if(last&&f-last[1]<=8) last[1]=f+1; else runs.push([f,f+1]) }
+    return {F,e,z,runs:runs.filter(([a,b])=>b-a>3)} }
+  // How long a word takes to say, roughly: its beats, then its letters.
+  const weigh = w => { const s=w.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''), d=(s.match(/\p{N}/gu)||[]).length, beats=(s.replace(/e$/,'').match(/[aeiouyàáâãèéêẹìíòóôọùúụ]+/g)||[]).length; return Math.max(1,beats)+d*.9+.13*s.length+(/[.,!?;:…]$/.test(w)?.45:0) };
+  // Shares the words out over the stretches of speech so that each stretch gets as many as it has time for, and sentences end where the voice stops.
+  function align(x, sr, text){ const S=speech(x,sr), words=text.trim().split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)), W=words.map(weigh); if(!words.length||!S.runs.length) return {...S,words:[],stray:[]};
+    W[W.length-1]+=.3; const B=[]; for(const [a,b] of S.runs){ const last=B.at(-1); if(last&&a-last.b<12){ last.b=b } else B.push({a,b}) }
+    B.forEach((s,i)=>{ let hiss=0, all=0; for(let f=s.a;f<s.b;f++){ all+=S.e[f]; if(S.z[f]>2600) hiss+=S.e[f] } const before=i?s.a-B[i-1].b:99, after=i<B.length-1?B[i+1].a-s.b:99; s.d=(s.b-s.a)/100; s.hum=hiss<all*.06&&s.d<1.2&&s.d>.12&&before>17&&after>17 });
+    const n=words.length, sum=[0]; W.forEach(w=>sum.push(sum.at(-1)+w)); const typical=B.reduce((t,s)=>t+s.d,0)/sum[n]; let unit, pick=null, least=1e9;
+    for(const guess of [1,.85,.7]){ unit=typical*guess; for(let turn=0;turn<4;turn++){ const best=Array.from({length:B.length+1},()=>new Float64Array(n+1).fill(1e9)), from=best.map(()=>new Int32Array(n+1)); best[0][0]=0;
+      for(let j=0;j<B.length;j++) for(let i=0;i<=n;i++){ const c=best[j][i]; if(c>1e8) continue; const s=B[j];
+        const none=c+(s.hum?.5:.8+s.d*2); if(none<best[j+1][i]){ best[j+1][i]=none; from[j+1][i]=i }
+        for(let k=i+1;k<=n;k++){ const want=(sum[k]-sum[i])*unit, off=(want-s.d)/Math.sqrt(want*.25+.02); if(want>s.d*3+1) break; const stops=/[.,!?;:…]["”’)]*$/; let cost=off*off+(k<n&&!stops.test(words[k-1])?.6:0); for(let q=i;q<k-1;q++) if(/[.!?]["”’)]*$/.test(words[q])) cost+=.5;
+          if(c+cost<best[j+1][k]){ best[j+1][k]=c+cost; from[j+1][k]=i } } }
+      if(best[B.length][n]>1e8) break;
+      const way=[]; for(let j=B.length,i=n;j;j--){ const p=from[j][i]; way[j-1]=[p,i]; i=p }
+      if(best[B.length][n]<least){ least=best[B.length][n]; pick=way }
+      const time=B.reduce((t,s,j)=>t+(way[j][0]<way[j][1]?s.d:0),0); if(Math.abs(time/sum[n]-unit)<1e-4) break; unit=time/sum[n] } }
+    const out=[], stray=[]; if(!pick){ B.splice(0,B.length,{a:B[0].a,b:B.at(-1).b}); pick=[[0,n]] }
+    B.forEach((s,j)=>{ const [i,k]=pick[j]; if(i===k){ if(s.hum) stray.push([s.a,s.b]); return }
+      const total=sum[k]-sum[i], cut=[s.a]; for(let q=i+1;q<k;q++){ const at=s.a+(s.b-s.a)*(sum[q]-sum[i])/total, reach=Math.min(W[q-1],W[q])*(s.b-s.a)/total*.45; let low=1e9, to=at;
+          for(let f=Math.max(cut.at(-1)+3,Math.round(at-reach));f<=Math.min(s.b-3,at+reach);f++){ const v=(S.e[f-1]+2*S.e[f]+(S.e[f+1]||0))/4, u=(f-at)/reach, c=v*(1+1.6*u*u)+1e-5; if(c<low){ low=c; to=f } } cut.push(to) } cut.push(s.b);
+      for(let q=i;q<k;q++) out.push({text:words[q],start:cut[q-i]/100,end:cut[q-i+1]/100}) });
+    return {...S,words:out,stray} }
+
+  // Closes pauses longer than a breath and trims both ends. With the words known, a hum that is not one of them goes too.
+  const BREATH=32, LEAVE=22;
+  function tighten(x, sr, text, only){ const A=align(x,sr,text||''), keep=(text?A.runs.filter(([a,b])=>only||!A.stray.some(([c,d])=>a>=c&&b<=d)):A.runs); if(!keep.length) return {y:x,cut:0};
+    const F=A.F, parts=[], add=(a,b)=>{ a=Math.max(0,Math.round(a*F)); b=Math.min(x.length,Math.round(b*F)); const last=parts.at(-1); if(last&&a<=last[1]) last[1]=Math.max(b,last[1]); else if(b>a) parts.push([a,b]) };
+    let from=Math.max(0,keep[0][0]-8); for(let i=0;i<keep.length;i++){ const end=keep[i][1], nx=keep[i+1]; if(!nx){ add(from,end+18); break } const gap=nx[0]-end, clean=!A.runs.some(([a])=>a>=end&&a<nx[0]);
+      if(only||(gap<=BREATH&&clean)) continue; const left=Math.min(LEAVE+Math.max(0,gap-BREATH)*.06,30); add(from,end+Math.min(gap,left*.6)); from=nx[0]-Math.min(gap,left*.4) }
+    const X=Math.round(sr*.008), len=parts.reduce((s,[a,b])=>s+b-a,0)-X*(parts.length-1), y=new Float32Array(Math.max(0,len)); let o=0;
+    parts.forEach(([a,b],p)=>{ for(let i=a;i<b;i++){ const u=i-a, v=b-1-i, g=Math.min(p&&u<X?(u+.5)/X:1,p<parts.length-1&&v<X?(v+.5)/X:1); y[o+u]+=x[i]*g } o+=b-a-X });
+    return {y,cut:(x.length-y.length)/sr} }
+
+  const clock=s=>{ const m=Math.max(0,Math.round(s*1000)), p=(v,n=2)=>String(v).padStart(n,'0'); return p(Math.floor(m/36e5))+':'+p(Math.floor(m/6e4)%60)+':'+p(Math.floor(m/1000)%60)+','+p(m%1000,3) };
+  // Short captions that end where a sentence or a breath does. Opens in CapCut, Premiere Pro, YouTube and the rest.
+  function srt(words, offset=0, first=1, most=34){ const said=[], cues=[]; words.forEach((w,i)=>{ const p=words[i-1]; if(!p||/[.!?…]["”’)]*$/.test(p.text)||w.start-p.end>.5) said.push([w]); else said.at(-1).push(w) });
+    for(const ph of said){ const long=ph.reduce((n,w)=>n+w.text.length+1,-1), share=long/Math.ceil(long/most); let c=null, used=0;      // a long sentence is shared out evenly, so no word is left on its own
+      ph.forEach((w,i)=>{ const p=ph[i-1]; if(!c||used+w.text.length/2>share*(c.nth)+(/[,;:]$/.test(p.text)?-6:0)||c.text.length+w.text.length+1>most+4) cues.push(c={start:w.start,end:w.end,text:w.text,nth:(c?.nth||0)+1}); else { c.text+=' '+w.text; c.end=w.end } used+=w.text.length+1 }) }
+    cues.forEach((q,i)=>{ const nx=cues[i+1]; q.end=nx?(nx.start-q.end<.4?nx.start:q.end+.2):q.end+.2 });
+    return cues.map((q,i)=>(first+i)+'\n'+clock(q.start+offset)+' --> '+clock(q.end+offset)+'\n'+q.text+'\n').join('\n') }
+  // A cleaned take with everything the person asked for: pauses, length, voice, and the time of every word in the result.
+  const GENTLE=1.2;                             // more than a fifth quicker starts to sound rushed
+  async function render(x, sr, {tight, fit=0, fx=null, text=''}){
+    let y=x, rate=1; if(tight||fit){ y=tighten(y,sr,text,!tight).y; if(fit) rate=Math.min(GENTLE,Math.max(1,y.length/sr/Voice.pace(fx)/fit)) }
+    const quick=Voice.pace(fx)*rate, A=align(y,sr,text), runs=A.runs, at=v=>+(v/quick).toFixed(2);
+    const length=!runs.length?0:(tight||fit?y.length/sr:(runs.at(-1)[1]-runs[0][0])/100)/quick, words=A.words.map(w=>({text:w.text,start:at(w.start),end:at(w.end)}));
+    if(fx||rate>1.005) y=await Voice.change(y,sr,{...fx,rate}); return {y,words,length} }
+  return {speech, align, tighten, srt, render, GENTLE};
 })();
 </script>
 <script>
@@ -431,6 +511,7 @@ let scripts = [], freeLines = mem.get('free',[]), takes = [], sent = [];
 let scriptId = mem.get('script',null), lineId = mem.get('line',null), choice = mem.get('choice',{});
 let mode = 'idle';            // idle, asking, live, paused, saving
 let sending = false, loaded = false, notes = {}, uidMe = null, db = null, comments = null, threadId = null;
+let own = mem.get('own',[]), cast = mem.get('cast',{}), linked = [], writing = null;
 let recorder, stream, ctx, analyser, chunks, bars = [], startedAt = 0, before = 0, tick;
 const audio = new Audio(); let audioFor = null, audioUrl = null;
 
@@ -445,11 +526,15 @@ const idb = async (how, arg) => { const d = await store; if(!d) return how==='ge
     if(how==='getAll'){ q.onsuccess=()=>res(q.result); q.onerror=()=>res([]) } else { t.oncomplete=()=>res(true); t.onerror=t.onabort=()=>res(false) } }) };
 
 /* Where recordings go: Claude (this page as an artifact), a project folder (recorder/serve.mjs), or a download. */
-let dest = window.claude?.use ? 'claude' : 'download';
-const verb = n => { const what = n ? ' '+n+(n>1?' recordings':' recording') : ''; return dest==='claude' ? 'Send'+what+' to Claude' : dest==='project' ? 'Save'+what+' to your project' : 'Download'+what };
+const host = window.recorderHost || {};        // set by the Chrome extension
+let dest = window.claude?.use ? 'claude' : 'download', forFigma = false;
+const verb = n => { const what = n ? ' '+n+(n>1?' recordings':' recording') : ''; return dest==='claude' ? 'Send'+what+' to Claude' : dest==='project' ? 'Save'+what+' to your project' : (forFigma ? 'Copy' : 'Download')+what+(forFigma ? ' for Figma' : '') };
 /* A take keeps the voice chosen for it; the recording itself is never altered. */
 const fxOf = t => Voice.changed(t?.fx) ? t.fx : null;
-const stamp = t => { const f=fxOf(t); return t.id+(t.clean?'-clear':'')+(f ? '-'+[...JSON.stringify(Object.keys(Voice.PLAIN).map(k=>f[k]??Voice.PLAIN[k]))].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36) : '') };
+const stamp = t => { const f=fxOf(t); return t.id+(t.clean?'-clear':'')+(t.tight?'-tight':'')+(t.fit&&goalOf(t)?'-fit'+goalOf(t):'')+(f ? '-'+[...JSON.stringify(Object.keys(Voice.PLAIN).map(k=>f[k]??Voice.PLAIN[k]))].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36) : '') };
+const lineOf = t => t.script===FREE ? null : scripts.find(s=>s.id===t.script)?.lines.find(l=>l.id===t.line);
+const goalOf = t => +lineOf(t)?.seconds || 0;
+const over = (secs,goal) => goal>0 && secs>goal*1.02+.05;
 const isSent = t => sent.some(r=>r.take===stamp(t));
 const isFree = () => scriptId === FREE;
 const lines = () => isFree() ? freeLines : (scripts.find(s=>s.id===scriptId)?.lines || []);
@@ -462,6 +547,7 @@ const unsent = () => lines().map(l=>chosen(scriptId,l.id)).filter(t=>t && !isSen
 const busy = () => mode!=='idle' || sending;
 
 function settle(){
+  if(dest==='download') scripts=[...linked,...own];
   if(!scripts.some(s=>s.id===scriptId) && scriptId!==FREE){ if(!loaded) return; scriptId = scripts[0]?.id || FREE }
   if(isFree() && !freeLines.length) freeLines = [{id:uid(),text:''}];
   if(!line()) lineId = (lines().find(l=>!chosen(scriptId,l.id)&&!sentOf(scriptId,l.id)) || lines()[0])?.id;
@@ -473,15 +559,17 @@ function draw(){
   const opts = [...scripts.map(s=>[s.id,s.title||'Untitled script']),[FREE,'Something else']], sel = $('script');
   if(sel.dataset.v !== JSON.stringify(opts)){ sel.replaceChildren(...opts.map(([v,t])=>new Option(t,v))); sel.dataset.v = JSON.stringify(opts) }
   sel.value = scriptId; sel.disabled = busy();
-  $('pick').hidden = !scripts.length;
+  $('write').hidden = dest!=='download' || forFigma; $('script').hidden = !scripts.length; $('pick').hidden = !scripts.length && $('write').hidden;
+  $('write').textContent = own.some(s=>s.id===scriptId) ? 'Edit script' : 'Write a script'; $('write').disabled = busy();
+  $('paper').hidden = !writing; for(const id of ['stage','script_','bar']) $(id).hidden = !!writing; if(writing) $('pick').hidden=true;
   const L = line(), all = lines(), i = all.indexOf(L), t = L && chosen(scriptId,L.id), s = L && sentOf(scriptId,L.id);
   const live = mode==='live';
   $('stage').className = live ? 'live' : '';
-  $('where').textContent = live ? 'Recording' : mode==='paused' ? 'Paused' : isFree() ? '' : L ? 'Line '+(i+1)+' of '+all.length : '';
+  $('where').textContent = live ? 'Recording' : mode==='paused' ? 'Paused' : isFree() ? '' : L ? (L.character?L.character+' · ':'')+'Line '+(i+1)+' of '+all.length : '';
   $('words').hidden = isFree(); $('name').hidden = !isFree();
-  $('words').textContent = L ? L.text : loaded ? '' : 'Loading your script'; $('words').className = L?.text?.length>80 ? 'long' : '';
+  say(L,t||s); $('words').className = L?.text?.length>80 ? 'long' : '';
   if(isFree() && document.activeElement!==$('name')) $('name').value = L?.text || '';
-  $('note').textContent = notes[lineId] || notes.all || '';
+  $('note').textContent = notes[lineId] || notes.all || tooLong(t) || '';
   acts(L,t,s);
   const ts = L ? takesOf(scriptId,L.id) : [];
   $('takes').replaceChildren();
@@ -495,7 +583,7 @@ function draw(){
   const n = unsent().length;
   $('send').disabled = !n || busy();
   $('send').textContent = sending || verb(n);
-  drawFx(t); drawClean(t);
+  drawFx(t); drawClean(t); drawEdit(t);
   if(!live) $('stage').style.removeProperty('--lv');
   $('seek').hidden = mode!=='idle' || !(t||s);
   paint(); time();
@@ -531,8 +619,26 @@ function drawFx(t){
 function drawClean(t){ const b=$('clean'); b.hidden=mode!=='idle'&&mode!=='asking'; b.disabled=busy()||working; b.setAttribute('aria-checked',t?!!t.clean:mem.get('clean',true)) }
 $('clean').onclick=async()=>{ const t=chosen(scriptId,lineId), on=$('clean').getAttribute('aria-checked')!=='true'; if(!t||t.source!=='file') mem.set('clean',on); if(!t) return draw();
   t.clean=on; t.noisy=!on; $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() };
+/* Tighten pauses closes long gaps. Fit to length shows only when a line has a time and the take runs past it. Both leave the recording as it was. */
+const spanOf = t => made?.id===stamp(t) ? made.length : (t.span||t.duration)/Voice.pace(t.fx);
+function tooLong(t){ const goal=t&&mode==='idle'&&!working&&goalOf(t), s=goal&&spanOf(t); if(!goal||!over(s,goal)) return ''; const n=v=>+v.toFixed(1)+' s', head='This take is '+n(s)+' and the line has '+n(goal)+'.';
+  return s/(t.fit&&made?.id===stamp(t)?1:Edit.GENTLE)>goal*1.02+.05 ? head+(t.tight?' Record it again, a little faster or with fewer words.':' Tighten the pauses, or read it a little faster.') : head }
+function drawEdit(t){ const goal=t?goalOf(t):0; for(const [id,on,hide] of [['tight',t?.tight,!t],['fit',t?.fit,!t||!goal||!(t.fit||over(spanOf(t),goal))]]){ const b=$(id); b.hidden=hide||mode!=='idle'; b.disabled=!!sending||working; b.setAttribute('aria-checked',!!on) } $('fit').lastChild.textContent='Fit to '+goal+' s' }
+for(const id of ['tight','fit']) $(id).onclick=async()=>{ const t=chosen(scriptId,lineId); if(!t||busy()||working) return; t[id]=!t[id]; if(t.source!=='file') mem.set(id,t[id]); $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() };
+
+/* A character keeps one voice through the whole script: change it on one line and every line they say follows. */
+const voiceOf = n => { n=String(n||'').trim().toLowerCase(); return Voice.VOICES[n] ? n : Object.keys(NAMES).find(k=>NAMES[k].toLowerCase()===n) };
+const partOf = (s,l) => { const c=l?.character, v=voiceOf(l?.voice||(c&&s?.cast?.[c])); return (c&&cast[s.id+'~'+c]) || (v&&{...Voice.PLAIN,voice:v}) || null };
+/* The words on the stage. While a take plays, the word being said turns red. */
+let shown='', marks=[];
+const heard = w => /[\p{L}\p{N}]/u.test(w);
+function say(L,t){ const text=L?L.text:loaded?'':'Loading your script'; if(shown===text) return; shown=text; marks=[]; const box=document.createElement('span'); box.append(...text.split(/(\s+)/).map(w=>{ if(!heard(w)) return w; const e=document.createElement('span'); e.textContent=w; marks.push(e); return e })); $('words').replaceChildren(box) }
+function follow(){ const t=current(), ws=t&&(t.buf?made?.id===stamp(t)&&made.words:t.words), now=ws&&audioFor&&(audio.currentTime>0||!audio.paused)?ws.findLastIndex(w=>w.start<=audio.currentTime+.04):-1; marks.forEach((e,i)=>e.classList.toggle('now',i===now)) }
+
 async function setFx(o){ const t=chosen(scriptId,lineId); if(!t||busy()) return; clearTimeout(knobTimer);
-  t.fx={...Voice.PLAIN,...t.fx,...o,...(o===Voice.PLAIN&&{voice:t.fx?.voice||'mine'})}; if(o.voice&&o.voice!=='mine'&&!t.noisy) t.clean=true; $('said').textContent=''; $('tell').hidden=true; quiet(); draw(); idb('put',t); await play() }
+  t.fx={...Voice.PLAIN,...t.fx,...o,...(o===Voice.PLAIN&&{voice:t.fx?.voice||'mine'})}; const changedNow=[t], who=!isFree()&&line().character; $('said').textContent=''; $('tell').hidden=true;
+  if(who){ cast[scriptId+'~'+who]=t.fx; mem.set('cast',cast); const ids=lines().filter(l=>l.character===who).map(l=>l.id); for(const x of takes) if(x!==t&&x.script===scriptId&&ids.includes(x.line)){ x.fx={...t.fx}; changedNow.push(x) } if(o.voice&&ids.length>1) $('said').textContent='Every line '+who+' says now uses '+(o.voice==='mine'?'your own voice.':'the voice “'+NAMES[o.voice]+'”.') }
+  for(const x of changedNow){ if(o.voice&&o.voice!=='mine'&&!x.noisy) x.clean=true; idb('put',x) } quiet(); draw(); await play() }
 
 function acts(L,t,s){
   const A = [];
@@ -555,8 +661,8 @@ function list(all){
   all.forEach((l,i)=>{ let li = ul.children[i];
     if(!li){ li=document.createElement('li'); li.innerHTML='<button><span></span><span class="st"></span></button>'; ul.append(li) }
     const b=li.firstChild, t=chosen(scriptId,l.id), s=sentOf(scriptId,l.id);
-    b.children[0].textContent = l.text || 'Recording '+(i+1);
-    b.children[1].textContent = t && !isSent(t) ? clock(t.duration) : s ? 'Sent' : '';
+    b.children[0].replaceChildren(...(l.character?[Object.assign(document.createElement('b'),{textContent:l.character})]:[]),l.text || 'Recording '+(i+1));
+    b.children[1].textContent = t && !isSent(t) ? clock(view(t).duration) : s ? 'Sent' : '';
     b.setAttribute('aria-current',l.id===lineId); b.disabled = busy();
     b.onclick = () => { go(l.id); $('stage').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}) } });
 }
@@ -587,7 +693,7 @@ async function record(){
     notes[lineId] = e.name==='NotFoundError' ? 'No microphone was found. Plug one in, or add an audio file you recorded elsewhere.'
       : e.name==='NotAllowedError' ? 'The microphone isn’t open yet. If you just pressed Allow, press Record again. If not, open this page at claude.ai in a web browser.'
       : 'The microphone could not start. Close any other app that is using it, then press Record again.';
-    draw();
+    const help=host.refused?.(e); if(help) notes[lineId]=help; draw();
   }
 }
 const spent = () => before + (mode==='live' ? (performance.now()-startedAt)/1000 : 0);
@@ -614,15 +720,16 @@ $('mics').onchange = e => mem.set('mic',e.target.value);
 async function decode(buf){ const c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,48000); return c.decodeAudioData(buf.slice(0)) }
 const peaksOf = d => { const n=160, w=Math.max(1,Math.floor(d.length/n)), out=[]; for(let i=0;i<n;i++){ let m=0; for(let j=i*w,e=Math.min(d.length,j+w);j<e;j++) m=Math.max(m,Math.abs(d[j])); out.push(+m.toFixed(3)) } return out };
 async function save(blob, secs, source){
-  const L=line(), buf=await blob.arrayBuffer(); let peaks=[], max=0;
-  try{ const a=await decode(buf), d=a.getChannelData(0), top=peaksOf(d); secs=a.duration; peaks=top; max=Math.max(...top);
+  const L=line(), buf=await blob.arrayBuffer(); let peaks=[], max=0, span=0;
+  try{ const a=await decode(buf), d=a.getChannelData(0), top=peaksOf(d); secs=a.duration; peaks=top; const q=Edit.speech(d,a.sampleRate).runs; if(q.length) span=(q.at(-1)[1]-q[0][0])/100; max=Math.max(...top);
     if(max<.004) notes[lineId]='No sound was picked up. Check that the right microphone is on, then record again.';
     else if(max<.05) notes[lineId]='This take is very quiet. Move closer to the microphone and record again.';
     else if(max>=.995 && source==='recorded') notes[lineId]='This take is too loud in places. Move back a little and record again.';
   }catch{ if(source==='file'){ mode='idle'; notes[lineId]='That file could not be opened as audio. Try an MP3, M4A or WAV file.'; return draw() } }
-  const t={id:uid(),script:scriptId,line:L.id,at:Date.now(),mime:blob.type||'audio/mpeg',duration:secs||0,peaks,source,buf,clean:source==='recorded'&&mem.get('clean',true)};
+  const t={id:uid(),script:scriptId,line:L.id,at:Date.now(),mime:blob.type||'audio/mpeg',duration:secs||0,peaks,source,buf,span,clean:source==='recorded'&&mem.get('clean',true),...(source==='recorded'&&mem.get('tight',false)&&{tight:true}),...(mem.get('fit',false)&&+L.seconds&&{fit:true})};
+  const part=!isFree()&&partOf(scripts.find(s=>s.id===scriptId),L); if(part){ t.fx={...part}; if(part.voice!=='mine') t.clean=true }
   takes.push(t); choice[key(scriptId,L.id)]=t.id; mem.set('choice',choice);
-  if(!await idb('put',t)) notes[lineId]=(notes[lineId]||'')+' This browser can’t keep it after you close the page, so send it before you leave.';
+  if(!await idb('put',t)) notes[lineId]=(notes[lineId]||'')+' This browser can’t keep it after you close the page, so '+(dest==='download'?(forFigma?'copy':'download'):'send')+' it before you leave.';
   mode='idle'; draw();
 }
 $('file').onchange = async e => { const f=e.target.files[0]; e.target.value=''; if(!f||!line()) return; quiet(); delete notes[lineId];
@@ -643,8 +750,9 @@ async function sound(t){         // {blob, duration, peaks} as WAV, with the cho
   const id=stamp(t); if(made?.id===id) return made;
   let a=await decode(t.buf); const f=fxOf(t);
   if(t.clean){ const y=cleaned?.id===t.id?cleaned.y:await Noise.clean(a.getChannelData(0),a.sampleRate); cleaned={id:t.id,y}; a={sampleRate:a.sampleRate,duration:y.length/a.sampleRate,getChannelData:()=>y} }
-  if(f){ const y=await Voice.change(a.getChannelData(0),a.sampleRate,f); a={sampleRate:a.sampleRate,duration:y.length/a.sampleRate,getChannelData:()=>y} }
-  return made={id,blob:wav(a),duration:a.duration,peaks:peaksOf(a.getChannelData(0))} }
+  const sr=a.sampleRate, {y,words,length}=await Edit.render(a.getChannelData(0),sr,{tight:t.tight,fit:t.fit?goalOf(t):0,fx:f,text:lineOf(t)?.text}); a={sampleRate:sr,duration:y.length/sr,getChannelData:()=>y};
+  return made={id,blob:wav(a),duration:a.duration,length,words,peaks:peaksOf(a.getChannelData(0))} }
+const view = t => t?.buf && made?.id===stamp(t) ? made : t;
 async function ready(){
   const t=current(); if(!t) return false; const tag=t.buf?stamp(t):t.id; if(audioFor===tag) return true;
   let b; if(t.buf) try{ b=(await sound(t)).blob }catch(e){ if(fxOf(t)) throw e; b=new Blob([t.buf],{type:t.mime}) }
@@ -656,18 +764,19 @@ async function play(){ if(!audio.paused){ audio.pause(); return } if(working) re
 function quiet(){ audio.pause(); if(audioFor){ audioFor=null; audio.removeAttribute('src') } $('seek').value=0 }
 audio.onplay=audio.onpause=()=>draw();
 audio.onended=()=>{ audio.currentTime=0; draw() };
-audio.ontimeupdate=()=>{ if(audio.duration) $('seek').value=audio.currentTime/audio.duration*1000; paint(); time() };
+const step=()=>{ follow(); if(!audio.paused) requestAnimationFrame(step) }; audio.addEventListener('play',step); audio.addEventListener('emptied',follow); audio.addEventListener('ended',follow);
+audio.ontimeupdate=()=>{ follow(); if(audio.duration) $('seek').value=audio.currentTime/audio.duration*1000; paint(); time() };
 $('seek').oninput=async e=>{ const v=e.target.value/1000; try{ await ready(); const set=()=>{ audio.currentTime=v*audio.duration; paint(); time() }; audio.duration?set():audio.onloadedmetadata=set }catch{} };
 
 function time(){
   const L=line(), goal=L?.seconds, t=L&&current(), on=mode==='live'||mode==='paused'||mode==='saving';
-  const [now,rest] = on||mode==='asking' ? [clock(spent()),goal&&'of about '+clock(goal)] : t ? [clock(audioFor?audio.currentTime:0),'of '+clock(audioFor&&audio.duration||t.duration)] : goal ? ['0:00','of about '+clock(goal)] : ['0:00'];
+  const [now,rest] = on||mode==='asking' ? [clock(spent()),goal&&'of about '+clock(goal)] : t ? [clock(audioFor?audio.currentTime:0),'of '+clock(audioFor&&audio.duration||view(t).duration)] : goal ? ['0:00','of about '+clock(goal)] : ['0:00'];
   $('time').textContent = now; if(rest){ const e=document.createElement('small'); e.textContent=' '+rest; $('time').append(e) } }
 function paint(){
   const c=$('cv'), W=c.clientWidth, H=c.clientHeight, r=devicePixelRatio||1; if(!W) return;
   if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){ c.width=Math.round(W*r); c.height=Math.round(H*r) }
   const g=c.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,W,H);
-  const S=7, B=4, n=Math.floor((W+S-B)/S), on=mode!=='idle', t=!on&&current(), src=on?bars:(t?.peaks||[]), top=t&&src.length?Math.max(.05,...src):1;
+  const S=7, B=4, n=Math.floor((W+S-B)/S), on=mode!=='idle', t=!on&&current(), src=on?bars:(view(t)?.peaks||[]), top=t&&src.length?Math.max(.05,...src):1;
   const ink=mode==='live'?'#fff':getComputedStyle($('stage')).color, red=getComputedStyle(c).color;
   const at=t&&audioFor&&audio.duration?audio.currentTime/audio.duration:0, x0=(W-n*S+S-B)/2;
   for(let i=0;i<n;i++){ let v; if(on){ const k=src.length-n+i; v=k>=0?Math.min(1,Math.sqrt(src[k])):0 } else v=src.length?src[Math.floor(i/n*src.length)]/top:0;
@@ -690,13 +799,14 @@ async function send(){
   if(!db||!uidMe){ $('said').textContent='Sending isn’t available here yet. Your recordings are safe on this device. Check that you are signed in to claude.ai, then reload.'; return }
   const anchor = comments?.anchorFor($('send')).catch(()=>null); let done=0, long=false;
   try{ for(const t of go){ sending='Sending '+(done+1)+' of '+go.length; draw();
-      let f=fxOf(t), w=(f||t.clean)&&await sound(t), buf=w?await w.blob.arrayBuffer():t.buf; if(w&&!f&&buf.byteLength>20*1024*1024&&t.buf.byteLength<=20*1024*1024){ w=null; buf=t.buf; long=true } if(buf.byteLength>20*1024*1024) throw {code:'too_long'};
+      let f=fxOf(t), w=(f||t.clean||t.tight||t.fit)&&await sound(t), buf=w?await w.blob.arrayBuffer():t.buf; if(w&&!f&&!t.tight&&!t.fit&&buf.byteLength>20*1024*1024&&t.buf.byteLength<=20*1024*1024){ w=null; buf=t.buf; long=true } if(buf.byteLength>20*1024*1024) throw {code:'too_long'};
       const L=all.find(l=>l.id===t.line), s=b64(buf), parts=Math.ceil(s.length/PART), id=script+'~'+t.line+'~'+stamp(t);
       for(let i=0;i<parts;i++) await put(home().doc(id).collection('parts').doc(String(i)),{data:s.slice(i*PART,(i+1)*PART)});
       const o=w&&b64(t.buf), oParts=o?Math.ceil(o.length/PART):0;       // the untouched recording goes along with a cleaned or changed one
       for(let i=0;i<oParts;i++) await put(home().doc(id).collection('parts').doc('original-'+i),{data:o.slice(i*PART,(i+1)*PART)});
       const old=sent.filter(r=>r.script===script&&r.line===t.line&&r.id!==id);
-      const head={script,scriptTitle:title,line:t.line,order:all.indexOf(L)+1,text:L.text||'Recording '+(all.indexOf(L)+1),take:stamp(t),mime:w?'audio/wav':t.mime,duration:+(w||t).duration.toFixed(2),bytes:buf.byteLength,parts,peaks:(w||t).peaks,source:t.source,...(w&&t.clean&&{clean:true}),...(f&&{voice:f}),...(o&&{original:{mime:t.mime,bytes:t.buf.byteLength,parts:oParts}}),sentAt:new Date().toISOString()};
+      const words=(w||lineOf(t)&&await sound(t).catch(()=>null)||{}).words;
+      const head={script,scriptTitle:title,line:t.line,order:all.indexOf(L)+1,text:L.text||'Recording '+(all.indexOf(L)+1),take:stamp(t),mime:w?'audio/wav':t.mime,duration:+(w||t).duration.toFixed(2),bytes:buf.byteLength,parts,peaks:(w||t).peaks,source:t.source,...(w&&t.clean&&{clean:true}),...extras(t,L,words),...(f&&{voice:f}),...(o&&{original:{mime:t.mime,bytes:t.buf.byteLength,parts:oParts}}),sentAt:new Date().toISOString()};
       await put(home().doc(id),head); sent=[...sent.filter(r=>r.id!==id&&!old.includes(r)),{...head,id}]; done++;
       for(const r of old) await drop(r).catch(()=>{}) }
   }catch(e){ sending=false; draw(); $('said').textContent=(done?done+' of '+go.length+' sent. ':'')+(e.code==='too_long'?'A recording with a changed voice can be up to 3 and a half minutes long. Record it in shorter pieces.':e.code==='quota_exceeded'?'The recorder is full. Ask Claude to clear old recordings, then send again.':'The rest could not be sent. They are safe on this device, so try again in a moment.'); return }
@@ -709,32 +819,52 @@ async function send(){
   $('tell').hidden = told || !can;       // a fresh press, for when the upload took too long for the first one to count
   $('tell').onclick = async()=>{ const ok=await tell(text, await comments.anchorFor($('tell')).catch(()=>null)); $('tell').hidden=true; $('said').textContent = ok ? 'Claude has been told.' : 'Tell Claude in your chat: “My recordings are in”.' };
 }
+const extras = (t,L,words) => ({...(L.character&&{character:L.character}),...(t.tight&&{tightened:true}),...(t.fit&&goalOf(t)&&{fitted:goalOf(t)}),...(words?.length&&{words,srt:Edit.srt(words)})});
 async function tell(text,a){ try{ if(!threadId&&!a) return false; const r=await comments.sendToClaude(threadId?{threadId,text}:{anchor:a,text}); threadId=r.threadId; return true }catch{ return false } }
 async function sendOut(go,title,all){
-  let done=0;
+  if(forFigma) return copyOut(go,title,all);
+  let done=0, captions=false; const give=async(name,blob)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); await wait(300) };
   try{ for(const t of go){ sending=(dest==='project'?'Saving ':'Preparing ')+(done+1)+' of '+go.length; draw();
       const w=await sound(t), L=all.find(l=>l.id===t.line), order=all.indexOf(L)+1, text=L.text||'Recording '+order;
-      const head={id:t.script+'~'+t.line,script:t.script,scriptTitle:title,line:t.line,order,text,take:stamp(t),mime:'audio/wav',duration:+w.duration.toFixed(2),peaks:w.peaks,source:t.source,...(t.clean&&{clean:true}),...(fxOf(t)&&{voice:fxOf(t)}),sentAt:new Date().toISOString()};
+      const head={id:t.script+'~'+t.line,script:t.script,scriptTitle:title,line:t.line,order,text,take:stamp(t),mime:'audio/wav',duration:+w.duration.toFixed(2),peaks:w.peaks,source:t.source,...(t.clean&&{clean:true}),...extras(t,L,w.words),...(fxOf(t)&&{voice:fxOf(t)}),sentAt:new Date().toISOString()};
       if(dest==='project'){ const q=await fetch('api/recordings',{method:'POST',body:new Blob([JSON.stringify(head)+'\n',w.blob])}); if(!q.ok) throw Error(); Object.assign(head,await q.json()) }
-      else { const a=document.createElement('a'); a.href=URL.createObjectURL(w.blob); a.download=String(order).padStart(2,'0')+'-'+(text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40).replace(/^-+|-+$/g,'')||'recording')+'.wav'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); await wait(300) }
+      else { const name=String(order).padStart(2,'0')+'-'+(text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40).replace(/^-+|-+$/g,'')||'recording'); await give(name+'.wav',w.blob); if(head.srt){ captions=true; await give(name+'.srt',new Blob([head.srt],{type:'application/x-subrip'})) } }
       sent=[...sent.filter(r=>r.id!==head.id),head]; done++ }
     if(dest==='project') await fetch('api/done',{method:'POST'});
   }catch{ sending=false; draw(); $('said').textContent=(done?done+' of '+go.length+' saved. ':'')+'The rest could not be saved. They are safe in this browser. Ask your assistant to open the recorder again.'; return }
-  sending=false; draw(); $('said').textContent = dest==='project' ? 'Saved. Go back to your chat to carry on.' : 'Downloaded.';
+  sending=false; draw(); $('said').textContent = dest==='project' ? 'Saved. Go back to your chat to carry on.' : captions ? 'Downloaded, with captions for each line.' : 'Downloaded.';
 }
+/* For the Figma plugin, which has no microphone: the takes travel on the clipboard, with their settings, and nothing is uploaded. */
+async function copyOut(go,title,all){ sending='Copying'; draw(); let ok=false;
+  try{ const list=[]; for(const t of go){ const w=await sound(t), L=all.find(l=>l.id===t.line); list.push({text:L.text,duration:+w.duration.toFixed(2),mime:t.mime,clean:!!t.clean,tight:!!t.tight,fit:t.fit?goalOf(t):0,fx:fxOf(t),words:w.words,...(L.character&&{character:L.character}),audio:b64(t.buf)}) }
+    const text='na-my-voice:'+JSON.stringify(list); try{ await navigator.clipboard.writeText(text); ok=true }catch{ const a=document.createElement('textarea'); a.value=text; document.body.append(a); a.select(); ok=document.execCommand('copy'); a.remove() } }catch{}
+  if(ok) for(const t of go) sent=[...sent.filter(r=>r.id!==t.script+'~'+t.line),{id:t.script+'~'+t.line,script:t.script,line:t.line,take:stamp(t),duration:t.duration,copied:true}];
+  sending=false; draw(); $('said').textContent = ok ? 'Copied. Go back to Figma and press Paste recordings.' : 'The recordings could not be copied. Allow this page to use the clipboard, then try again.' }
 $('send').onclick=send;
+
+/* Write a script here: one line for each recording, "Ada: words" for a character, "(4s)" for the time it has. */
+const hash = t => [...t].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7).toString(36);
+function numbered(ls){ const seen={}; return ls.map(l=>{ const id=hash(l.text); seen[id]=(seen[id]||0)+1; return {id:id+(seen[id]>1?'-'+seen[id]:''),...l} }) }
+function parse(text,known=[]){ const rows=text.split('\n').map(v=>v.trim()).filter(heard).slice(0,200), name=/^(\p{L}[\p{L}\p{N}.'’-]*(?: [\p{L}\p{N}.'’-]+){0,2}):\s+(?=\S)/u, cued=rows.filter(v=>name.test(v)).length>1||rows.some(v=>known.includes(v.match(name)?.[1]));   // one colon alone is only a sentence
+  return numbered(rows.map(v=>{ const sec=v.match(/\s*[([](\d+(?:\.\d+)?)\s*s(?:ec(?:ond)?s?)?[)\]]$/i); if(sec&&heard(v.slice(0,sec.index))) v=v.slice(0,sec.index); const who=cued&&v.match(name); if(who) v=v.slice(who[0].length); return {text:v,...(who&&{character:who[1]}),...(sec&&+sec[1]&&{seconds:+sec[1]})} })) }
+const unparse = s => s.lines.map(l=>(l.character?l.character+': ':'')+l.text+(l.seconds?' ('+l.seconds+'s)':'')).join('\n');
+function write(s,title='',text=''){ quiet(); writing=s||{}; $('ptitle').value=s?s.title:title; $('ptext').value=s?unparse(s):text; $('pdrop').hidden=!s; draw(); (s||text?$('ptext'):$('ptitle')).focus() }
+$('write').onclick=()=>write(own.find(s=>s.id===scriptId));
+$('pno').onclick=()=>{ writing=null; draw() };
+$('pdrop').onclick=()=>{ own=own.filter(s=>s.id!==writing.id); mem.set('own',own); writing=null; lineId=null; draw() };
+$('paper').onsubmit=e=>{ e.preventDefault(); const ls=parse($('ptext').value,(writing.lines||[]).map(l=>l.character)); if(!ls.length) return $('ptext').focus(); const s={id:writing.id||'own-'+uid(),title:$('ptitle').value.trim()||'My script',lines:ls}; own=[s,...own.filter(x=>x.id!==s.id)]; mem.set('own',own); writing=null; scriptId=s.id; lineId=null; draw() };
+host.ready?.({write:(title,text)=>busy()||write(null,title,text),add:(title,text)=>{ const s=own.find(x=>x.title===title); if(s) write({...s,lines:[...s.lines,...parse(text)]}); else write(null,title,text) }});
 
 $('script').onchange=e=>{ quiet(); scriptId=e.target.value; lineId=null; $('said').textContent=''; draw() };
 $('name').oninput=e=>{ const L=line(); if(L){ L.text=e.target.value; mem.set('free',freeLines); list(lines()) } };
 function add(){ const l={id:uid(),text:''}; freeLines.push(l); mem.set('free',freeLines); go(l.id); $('name').focus() }
 addEventListener('beforeunload',e=>{ if(mode==='live'||mode==='paused'||sending) e.preventDefault() });
 
-/* A script can come in the link itself: #title=My+advert&line=4|First+line&line=Second+line (4 is its seconds). The part after # never leaves the browser. */
+/* A script can come in the link itself: #title=My+advert&cast=Ada:woman&line=4|@Ada|First+line&line=Second+line (4 is its seconds, Ada is who says it). The part after # never leaves the browser. */
 function fromLink(){
-  const q=new URLSearchParams(location.hash.slice(1)), seen={}, h=t=>[...t].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7).toString(36);
-  const ls=q.getAll('line').slice(0,200).map(v=>{ const [,sec,text]=v.trim().match(/^(?:(\d+(?:\.\d+)?)\|)?([^]*)$/); const id=h(text.trim()); seen[id]=(seen[id]||0)+1;
-    return {id:id+(seen[id]>1?'-'+seen[id]:''),text:text.trim(),...(+sec&&{seconds:+sec})} }).filter(l=>l.text);
-  if(!ls.length) return; const title=q.get('title')?.trim()||'Your script'; scripts=[{id:'link-'+h(title),title,lines:ls}]; scriptId=scripts[0].id; lineId=null;
+  const q=new URLSearchParams(location.hash.slice(1)), roles=Object.fromEntries(q.getAll('cast').map(v=>v.split(':').map(x=>x.trim())).filter(v=>v[1])); forFigma=q.get('for')==='figma';
+  const ls=numbered(q.getAll('line').slice(0,200).map(v=>{ const [,sec,who,text]=v.trim().match(/^(?:(\d+(?:\.\d+)?)\|)?(?:@([^|]{1,24})\|)?([^]*)$/); return {text:text.trim(),...(who&&{character:who.trim()}),...(+sec&&{seconds:+sec})} }).filter(l=>l.text));
+  linked=[]; if(!ls.length) return; const title=q.get('title')?.trim()||'Your script'; linked=[{id:'link-'+hash(title),title,cast:roles,lines:ls}]; scriptId=linked[0].id; lineId=null;
 }
 addEventListener('hashchange',()=>{ if(dest==='download'&&!busy()){ quiet(); fromLink(); draw() } });
 
@@ -742,7 +872,7 @@ addEventListener('hashchange',()=>{ if(dest==='download'&&!busy()){ quiet(); fro
   takes = await idb('getAll'); draw();
   if(dest==='download' && ['localhost','127.0.0.1'].includes(location.hostname)) try{ const q=await fetch('api/session'); if(q.ok){ const d=await q.json(); if(d.app==='na-my-voice'){ dest='project'; scripts=d.scripts; sent=d.recordings } } }catch{}
   if(dest==='download') fromLink();
-  $('get').hidden = dest!=='download';
+  $('get').hidden = dest!=='download' || !!host.ready || forFigma;
   if(dest!=='claude'){ loaded=true; return draw() }
   const use = n => window.claude?.use ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
   use('comments').then(c=>comments=c);
