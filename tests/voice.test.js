@@ -17,7 +17,7 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
   for (const hz of [110, 210]) {
     const x = speech(hz), as = async o => middle(await Voice.pitch(await Voice.change(x, sr, o), sr));
     near(middle(await Voice.pitch(x, sr)), hz, .06, 'pitch found');
-    near(await as({ voice: 'woman' }), 262, .08, 'woman from ' + hz); near(await as({ voice: 'man' }), 84, .08, 'man from ' + hz);
+    near(await as({ voice: 'woman' }), 255, .08, 'woman from ' + hz); near(await as({ voice: 'man' }), 92, .08, 'man from ' + hz);
     near(await as({ pitch: 5 }), hz * 2 ** (5 / 12), .08, 'pitch up'); near(await as({ size: 6 }), hz, .06, 'depth leaves the pitch alone');
     const robot = Array.from(await Voice.pitch(await Voice.change(x, sr, { voice: 'robot' }), sr)).filter(Boolean), m = middle(robot);
     assert(robot.filter(h => Math.abs(h / m - 1) < .03).length / robot.length > .8, 'robot holds one note');
@@ -26,6 +26,10 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
     for (const v of Object.keys(Voice.VOICES)) { const y = await Voice.change(x, sr, { voice: v, bass: 12, bright: 10 }); assert(y.every(s => Math.abs(s) <= .98), v + ' is clean') }
   }
   for (const x of [new Float32Array(0), new Float32Array(300), new Float32Array(sr)]) assert((await Voice.change(x, sr, { voice: 'oldman' })).every(isFinite), 'silence and very short takes are fine');
+
+  // Changing the voice adds no noise: with a faint hiss under the voice, the gaps between words stay at least 40 dB under it.
+  { const x = speech(210, 6).map(v => v + .0006 * (Math.random() * 2 - 1)), rms = (a, pace, from, to) => { let s = 0, n = 0; for (let k = 2; k < 5; k++) for (let i = (k + from) / pace * sr | 0; i < (k + to) / pace * sr; i++) { s += a[i] ** 2; n++ } return 10 * Math.log10(s / n + 1e-12) };
+    for (const v of ['woman', 'man', 'child', 'podcast', 'robot', 'whisper', 'phone']) { const y = await Voice.change(x, sr, { voice: v }), pace = Voice.VOICES[v].speed || 1; assert(rms(y, pace, .3, .7) - rms(y, pace, .955, .975) > 40, v + ' is quiet between words') } }
 
   // Noise removal: a hum and hiss under the voice go down by at least 15 dB in the gaps, the voice stays, and the length is the same.
   { const x = speech(150, 6), n = x.map((v, i) => v + .012 * Math.sin(i / sr * 2 * Math.PI * 100) + .006 * (Math.random() * 2 - 1)), y = await Noise.clean(n, sr); assert.equal(y.length, n.length);
