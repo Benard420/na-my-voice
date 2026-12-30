@@ -10,7 +10,11 @@ Ask Claude to help you record a voiceover. Claude writes your script as short li
 
 - Read one line at a time, or record freely.
 - Record, pause, play back, and keep every take until you choose one.
-- Change how you sound: Woman, Man, Old woman, Old man, Robot or Auto-tune, with sliders for Pitch, Depth, Bass, Brightness, Tuning and Speed.
+- Background noise, like a generator or a fan, is taken out for you. You can turn that off.
+- Choose from 20 voices, your own included, in three groups: people, marketing (Narrator, Radio host, Movie trailer and more) and characters. Sliders for Pitch, Depth, Bass, Brightness, Tuning and Speed let you go further.
+- Play several characters yourself. Give each one a voice, and it stays with them through the script.
+- Shorten long pauses, or fit a line to the seconds it has.
+- Download each script line with captions, timed to your words, ready for your video.
 - Claude checks each recording against its line and tells you what is missing.
 
 It does not change your accent, clone your voice, or turn typed words into speech.
@@ -19,6 +23,7 @@ It does not change your accent, clone your voice, or turn typed words into speec
 
 - "I want to record the voiceover for this advert myself."
 - "Write a 30 second script for my shop, and let me read it in my own voice."
+- "I want to play both people in this short scene."
 - "My recordings are in."
 
 ## Your voice stays yours
