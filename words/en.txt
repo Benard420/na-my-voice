@@ -1,0 +1,122 @@
+Write a script
+Edit script
+Name this script
+One line for each recording. A name and a colon gives the line to a character. A time in brackets, like (3s), is how long it has.
+Delete script
+Cancel
+Use this script
+Name this recording
+Add an audio file
+Microphone
+Remove noise
+Tighten pauses
+Fit to {n} s
+Reset sliders
+Use an audio file
+Delete take
+Something else
+Recording
+Paused
+Line {i} of {n}
+Take {n}
+Record
+Record again
+Pause
+Stop
+Continue
+Play
+Next line
+New recording
+Preparing
+Saving
+Opening the microphone
+What do you want to say?
+Lines
+Voice
+Edit
+Words
+My voice
+Woman
+Man
+Child
+Old woman
+Old man
+Narrator
+Storyteller
+Radio host
+Podcast
+Promo
+Movie trailer
+Stadium
+Robot
+Auto-tune
+Cartoon
+Giant
+Whisper
+Phone call
+Megaphone
+Pitch
+Depth
+Bass
+Brightness
+Tuning
+Speed
+People
+Marketing
+Characters
+Download {n} recordings
+Downloaded.
+Downloaded, with captions for each line.
+of {t}
+of about {t}
+Language
+Write down the words
+Write them down again
+First time only: {n} MB to download. Your recording stays on this device.
+Getting ready: {n}%
+Listening. This can take a minute or two.
+Read it through and correct anything it got wrong.
+Translate into
+Translate this script
+Translate these words
+Translating {i} of {n}
+This one needs an AI you already use. Copy the request, give it to Claude or any AI, then paste its answer here.
+Copy the request
+Copied.
+Paste the answer here
+Use this translation
+No microphone was found. Plug one in, or add an audio file you recorded elsewhere.
+No sound was picked up. Check that the right microphone is on, then record again.
+This take is very quiet. Move closer to the microphone and record again.
+This take is too loud in places. Move back a little and record again.
+This take is {a} s and the line has {b} s.
+That didn’t work. Check your internet and try again.
+The free tools are still learning this language, so expect more mistakes.
+That answer should have {n} lines. Paste the whole answer.
+This language is too big for a phone. Open this page on a computer.
+Use it with Claude or Codex
+Find a language
+Nothing found
+Who is speaking?
+No face
+Face {n}
+Change face
+Higher
+Lower
+Smaller
+Bigger
+Slower
+Faster
+Thin
+Full
+Soft
+Crisp
+Natural
+Robotic
+Listen in {l}
+Read this line in {l}
+A computer voice reads it, not your own.
+First time only: {n} MB to download.
+Reading {i} of {n}
+This voice can’t say {x}. Write it the way it sounds.
+There is no free voice for {l} yet.

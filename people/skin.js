@@ -1,0 +1,97 @@
+/* What people are made of: skin with blood and pores, wet eyes, coiled hair, cotton. All drawn by code, no pictures.
+   The ideas (blood and melanin as colour, pores in real millimetres, blood pressed out by a finger) were learned from "Nobody" by Ediz Ege Mercan (MIT); this code is our own, much lighter, for WebGL. */
+import * as THREE from 'three';
+const C=h=>new THREE.Color(h);
+/* Up to two fingers can take hold of the face. The flesh near them follows, the bone doesn't. */
+export const touch=()=>({grab:{value:[new THREE.Vector3(0,0,9),new THREE.Vector3(0,0,9)]},pull:{value:[new THREE.Vector3(),new THREE.Vector3()]},reach:{value:[.03,.03]},press:{value:[0,0]},flush:{value:[0,0]}});
+const BEND=`uniform vec3 grab[2]; uniform vec3 pull[2]; uniform float reach[2]; 
+vec3 bend(vec3 p,float s,inout vec3 n){ vec3 o=p; for(int i=0;i<2;i++){ vec3 d=p-grab[i]; float r=reach[i], w=s*exp(-dot(d,d)/(r*r)); vec3 g=-2.*w/(r*r)*d; o+=pull[i]*w; n=n-g*dot(pull[i],n)/max(1.+dot(g,pull[i]),.35); } n=normalize(n); return o; }`;
+const NOISE=`float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } vec3 h33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+vec4 cell(vec3 x){ vec3 i=floor(x),f=fract(x),b=vec3(9.); float m=9.; for(int c=-1;c<=1;c++)for(int d=-1;d<=1;d++)for(int e=-1;e<=1;e++){ vec3 g=vec3(e,d,c),r=g+h33(i+g)*.85-f; float q=dot(r,r); if(q<m){ m=q; b=r; } } return vec4(b,sqrt(m)); }`;
+/* Light travels under the skin and comes out red at the edge of a shadow. */
+const UNDER=THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
+`float dotNL = saturate( dot( geometryNormal, directLight.direction ) ); float under = dot( vSoftN, directLight.direction );
+ vec3 glow = saturate( ( vec3( under ) + vec3( .30, .13, .08 ) ) / vec3( 1.30, 1.13, 1.08 ) ) - vec3( saturate( under ) );
+ reflectedLight.directDiffuse += max( glow, vec3( 0. ) ) * directLight.color * BRDF_Lambert( material.diffuseColor ) * vec3( .72, .50, .42 );
+ float thru = pow( saturate( dot( geometryViewDir, -directLight.direction ) * .6 + .4 ), 3. ) * vThin; reflectedLight.directDiffuse += thru * directLight.color * vec3( .13, .02, .01 ) * uThru;`);
+const METAL=`
+  { float seam=min(min(abs(abs(vRest.x)-31.)+step(vMouth,vRest.y)*99.,99.),abs(length(vec2(abs(vRest.x)-47.,vRest.y-vMouth-18.))-15.)); float neck=step(vRest.y,vMouth-62.); alb=mix(vec3(.60,.545,.50),vec3(.42,.30,.27),lipK*0.)*(.96+.06*n3(vRest*.06)); alb=mix(alb,vec3(.56,.035,.02),lipK*.95); alb=mix(alb,vec3(.03,.018,.016),in_); alb*=mix(1.,.16,(1.-smoothstep(.35,.95,seam))*(1.-neck)); alb=mix(alb,vec3(.045,.03,.028)*(1.+2.2*smoothstep(.3,.5,abs(fract(vRest.y*.16)-.5))),neck); alb=mix(alb,vec3(.50,.05,.03),smoothstep(14.9,14.,length(vec2(abs(vRest.x)-47.,vRest.y-vMouth-18.)))*(1.-neck)*.9); }`;
+const wire=(m,u,vs,fs)=>{ m.onBeforeCompile=s=>{ Object.assign(s.uniforms,u); s.vertexShader=vs(s.vertexShader); if(fs) s.fragmentShader=fs(s.fragmentShader) }; m.customProgramCacheKey=()=>vs.toString()+(fs||'').toString()+(m.tag||''); return m };
+/* A game hero's light: tones fall into soft steps, like brush strokes, and a bright edge separates the person from the room. */
+export const paint=(f,on=1)=>on?f.replace('#include <opaque_fragment>',`{ vec3 W3=vec3(.3,.59,.11), dif=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse; float al=max(dot(diffuseColor.rgb,W3),.004), E=dot(dif,W3)/al, g=pow(max(E,1e-5),.6)*6.5, st=floor(g)+smoothstep(.36,.64,fract(g)); float k=pow((st+.12)/6.5,1.6667)/max(E,1e-5);
+  outgoingLight+=dif*(mix(1.,clamp(k,.45,1.8),.8)-1.); vec3 Ns=normalize(vNormal); float edge=pow(1.-saturate(dot(normalize(vViewPosition),Ns)),2.), sideL=smoothstep(-.05,.75,-Ns.x*.9+Ns.y*.35); float rimK=smoothstep(.22,.42,edge)*sideL; outgoingLight+=rimK*vec3(1.,.84,.72)*(.10+diffuseColor.rgb*2.2); }
+#include <opaque_fragment>`):f;
+/* The ink line: the same shape, turned inside out and let out by a hair. */
+export function ink(hands,w=.0011,soft='soft',color='#160a08'){ const m=new THREE.MeshBasicMaterial({color,side:THREE.BackSide}); m.tag='ink'+w+(hands?'s':''); const add=`transformed+=normalize(objectNormal)*${w.toFixed(5)}${hands?'*smoothstep(-.55,-.05,normalize(objectNormal).y)':''};`;
+  return wire(m,hands||{},v=>{ v=v.replace('#include <begin_vertex>','#include <begin_vertex>\n'+add).replace('#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )','#if 1'); return hands?bent(v,soft).replace('#include <common>','#include <common>\nattribute float soft;').replace('vec3 transformed=bentP;','vec3 transformed=bentP;'):v }) }
+/* bend goes in before the bones, so a pulled cheek turns with the head */
+const bent=(v,soft)=>v.replace('#include <common>','#include <common>\n'+BEND).replace('#include <morphnormal_vertex>','#include <morphnormal_vertex>\nvec3 bentP=bend(position,'+soft+',objectNormal);').replace('#include <begin_vertex>','vec3 transformed=bentP;');
+
+export function skin(look,hands){ const m=new THREE.MeshPhysicalMaterial({roughness:.5,specularIntensity:look.ink?.95:.55,ior:1.42});
+  const u={...hands,uMel:{value:look.melanin},uBlood:{value:look.blood},uAge:{value:look.age||0},uLip:{value:C(look.lip)},uHair:{value:C(look.scalpColor||look.hairColor)},uMouthY:{value:0},uShave:{value:look.beard||0},uBeard:{value:C(look.beardColor||look.hairColor)},uSleeve:{value:C(look.cloth)},uFreck:{value:look.freckles||0},uBare:{value:look.hair==='none'?0:look.hair==='bald'?.16:1},uRosy:{value:look.rosy||0},uHeat:{value:0},uThru:{value:.9*(1-look.melanin*.8)}}; m.u=u; m.tag='skin'+!!look.ink+!!look.metal;
+  return wire(m,u,v=>bent(v,'soft').replace('#include <common>','#include <common>\nattribute float lip,inside,blood,soft,scalp,ear,under,shave; varying vec3 vRest,vSoftN; varying vec4 vA; varying vec3 vB; varying float vThin;')
+      .replace('vec3 transformed=bentP;','vec3 transformed=bentP;\nvRest=position*1000.; vA=vec4(lip,inside,blood,scalp); vB=vec3(under,soft,shave); vThin=ear;').replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvSoftN=transformedNormal;'),
+    f=>paint(f.replace('#include <common>',`#include <common>\nuniform vec3 grab[2]; uniform float reach[2],press[2],flush[2],uMel,uBlood,uAge,uShave,uHeat,uThru,uBare,uFreck,uRosy; uniform vec3 uLip,uHair,uBeard,uSleeve; uniform float uMouthY;\n#define vMouth uMouthY\n varying vec3 vRest,vSoftN; varying vec4 vA; varying vec3 vB; varying float vThin;\n`+NOISE)
+      .replace('#include <map_fragment>',`
+  float foot=length(fwidth(vRest))*.7, lipK=smoothstep(.38,.62,vA.x+(n3(vRest*.9)-.5)*.12), in_=smoothstep(.3,.7,vA.y), sc=(vA.w*2.-1.), face=smoothstep(1445.,1500.,vRest.y+900.);
+  float big=n3(vRest*.045)*.6+n3(vRest*.12)*.4, mott=mix(.5,n3(vRest*.42)*.55+n3(vRest*1.1)*.45,${look.ink?'.45':'1.'}), dots=smoothstep(.80,.93,n3(vRest*.55+7.))*smoothstep(.4,.75,n3(vRest*.05+3.));
+  float mel=uMel*(1.+(big-.5)*.30+(mott-.5)*.16)+dots*.045*(.4+uMel)+vB.x*.03; float bl=uBlood*(.55+1.05*vA.z)+(mott-.5)*.30*uBlood+uHeat*vA.z*.6;
+  for(int i=0;i<2;i++){ vec3 d=vRest*.001-grab[i]; float w=exp(-dot(d,d)/(reach[i]*reach[i]*.32)); bl=mix(bl,.03,press[i]*w); bl+=flush[i]*exp(-dot(d,d)/(reach[i]*reach[i]*.6))*.95; }
+  bl+=uRosy*vA.z*.5; mel+=uFreck*smoothstep(.52,.68,n3(vRest*.62+3.))*smoothstep(.10,.55,vA.z)*.42;
+  vec3 alb=vec3(.80,.505,.365)*exp(-mel*vec3(2.25,2.85,3.25))*exp(-max(bl,0.)*vec3(.05,.52,.42))*1.12;
+  float lcrease=0.; { vec3 q=vec3(vRest.x*1.35+n3(vRest*.5)*1.6,vRest.y*.16,1.); lcrease=n3(q*1.1)*.6+n3(q*2.3)*.4; }
+  vec3 lc=uLip*(.80+.36*lcrease); alb=mix(alb,lc,lipK*.74); alb=mix(alb,vec3(.17,.028,.024),in_*(1.-lipK*.5));
+  float hairK=uBare*smoothstep(${look.ink?'-.10,.22':'-.02,.10'},sc+(n3(vRest*vec3(.5,.18,.5))-.5)*${look.ink?'.05':'.12'}); alb=mix(alb,uHair*.6+alb*.05,hairK*.94);
+  alb=mix(alb,uBeard*.7+alb*.12,smoothstep(.12,.62,vB.z+(n3(vRest*vec3(.7,.35,.7))-.5)*.22)*uShave*(1.-lipK)); float slv=smoothstep(-.35,-.65,vB.z); alb=mix(alb,uSleeve*(.90+.14*n3(vRest*.05)),slv);${look.metal?METAL:''}
+  vec4 pc=cell(vRest*vec3(.80,.80,.68)), fc=cell(vRest*2.3); float seeP=${look.ink?'.3':'1.'}*(1.-smoothstep(.45,1.5,foot))*(1.-lipK)*(1.-in_)*(1.-hairK), seeF=1.-smoothstep(.16,.6,foot); float pd=pc.w/.36, pit=exp(-pd*pd); alb*=1.-.07*pit*seeP;
+  diffuseColor.rgb=alb;`)
+      .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.50+.10*mott+.16*pit*seeP,.30+.10*lcrease,lipK); roughnessFactor=mix(roughnessFactor,.42,in_); roughnessFactor=mix(mix(roughnessFactor,.8,hairK*step(.5,uBare)),.95,slv);${look.metal?'roughnessFactor=.30;':''}`)
+      .replace('#include <normal_fragment_maps>',`{ vec3 rx=dFdx(vRest), ry=dFdy(vRest), sx=dFdx(-vViewPosition)*1000., sy=dFdy(-vViewPosition)*1000.;
+   vec3 gp=pc.xyz/max(pc.w,.02)*(-2.*pd/.36*pit)*.80*.085*seeP*(.5+uAge*.5+.5); vec3 gf=fc.xyz/max(fc.w,.02)*2.3*.03*seeF*(1.-in_); 
+   float e=.35; float a0=n3(vRest*.55); vec3 gl=vec3(n3((vRest+vec3(e,0,0))*.55)-a0,n3((vRest+vec3(0,e,0))*.55)-a0,n3((vRest+vec3(0,0,e))*.55)-a0)/e*.22*(1.-smoothstep(1.5,4.,foot))*(1.-lipK);
+   if(lipK>.01){ vec3 q=vec3(vRest.x*1.35+n3(vRest*.5)*1.6,vRest.y*.16,1.); gl.x+=(n3((q+vec3(.2,0,0))*1.1)-n3((q-vec3(.2,0,0))*1.1))*.75*lipK*(1.-smoothstep(.4,1.4,foot)); }
+   vec3 g=(-(gp+gf)+gl)*float(${look.ink?'.45':'1.'}); vec2 dh=vec2(dot(g,rx),dot(g,ry)); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2)); }`)
+      .replace('#include <lights_physical_pars_fragment>',UNDER)
+      .replace('#include <aomap_fragment>',`float dark=(1.-in_*.80); reflectedLight.directDiffuse*=dark; reflectedLight.indirectDiffuse*=dark*(1.-.25*pit*seeP); reflectedLight.indirectSpecular*=mix(1.,.04,in_); reflectedLight.directSpecular*=(1.-.4*pit*seeP)*(1.-.92*in_);`),look.ink)) }
+
+/* The eye: a ball with a clear dome. The iris sits behind it, so it shifts as you move, and the dome catches the lamps. */
+export function eye(look){ const m=new THREE.MeshPhysicalMaterial({roughness:.05,ior:1.38,specularIntensity:1,envMapIntensity:1.5}); const u={uIris:{value:C(look.iris)},uPupil:{value:.36},uLid:{value:0},uView:{value:new THREE.Vector3()}}; m.u=u;
+  return wire(m,u,v=>v.replace('#include <common>','#include <common>\nvarying vec3 vO,vCam;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position; vCam=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;'),
+    f=>f.replace('#include <common>','#include <common>\nvarying vec3 vO,vCam; uniform vec3 uIris; uniform float uPupil,uLid;\n'+NOISE)
+      .replace('#include <map_fragment>',`vec3 o=normalize(vO), v=normalize(vCam-vO); float rad=.55, a=length(o.xy), lim=smoothstep(rad+.045,rad-.045,a);
+   vec3 dn=normalize(vec3(o.xy*1.55,o.z)), rf=refract(-v,dn,1./1.376); float t=(.80-o.z)/min(rf.z,-.15); vec2 q=(o+rf*clamp(t,0.,.5)).xy/rad; float r=length(q), an=atan(q.y,q.x);
+   float fib=n3(vec3(cos(an)*9.,sin(an)*9.,r*1.6))*.5+n3(vec3(cos(an)*22.,sin(an)*22.,r*2.4))*.5, ring=n3(vec3(cos(an)*5.,sin(an)*5.,3.));
+   vec3 ir=uIris*(.35+1.5*fib)*mix(1.25,.75,smoothstep(.45,.95,r)); ir+=uIris*vec3(1.5,1.15,.7)*smoothstep(.2,.0,abs(r-(uPupil+.13+.05*ring)))*.9; ir*=1.-.82*smoothstep(.76,1.02,r); ir*=smoothstep(uPupil-.03,uPupil+.05,r); 
+   vec2 L=normalize(vec2(-.5,-.75)); ir*=1.+1.1*smoothstep(-.1,1.,dot(q,L))*smoothstep(1.,.5,r);
+   float vein=smoothstep(.62,.72,n3(vec3(o.xy*vec2(5.,26.),2.)+n3(o*9.)*1.2))*smoothstep(.62,1.,a); vec3 wh=mix(vec3(.43,.385,.355),vec3(.36,.17,.13),smoothstep(.72,1.02,a)*.55+vein*.22);
+   diffuseColor.rgb=mix(wh,ir,lim); float shade=smoothstep(.62,-.05,o.y+uLid)*.72+.28; diffuseColor.rgb*=shade*mix(1.,.62,smoothstep(.65,1.,abs(o.x)));`)
+      .replace('#include <normal_fragment_maps>',`{ float b=smoothstep(.62,.45,length(normalize(vO).xy)); normal=normalize(normal+mat3(viewMatrix)*vec3(0.)+b*.0); }`)) }
+
+/* Coils: thin springs that grow from the scalp. */
+const solo=look=>look.hair==='coils'||look.hair==='twists';
+export function hair(look,sway){ const m=new THREE.MeshPhysicalMaterial({color:C(look.hairColor),roughness:.55,specularIntensity:.5,side:THREE.DoubleSide,envMapIntensity:.4}); m.u=sway; m.tag=solo(look)?'':'locks';
+  return wire(m,sway,v=>v.replace('#include <common>',`#include <common>\nuniform vec3 uSway; varying float vAl,vTone; attribute float al; ${solo(look)?'':'attribute vec2 uv2; varying float vAr;'}`).replace('#include <begin_vertex>','#include <begin_vertex>\nvAl=al;\n#ifdef USE_INSTANCING\n vTone=fract(instanceMatrix[3].x*9173.1+instanceMatrix[3].y*713.7);\n#else\n vTone=.5;\n#endif'+(solo(look)?'':'\nvTone=uv2.y; vAr=uv2.x;'))
+      .replace('#include <project_vertex>',THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;','mvPosition.xyz+=uSway*al*al; mvPosition = modelViewMatrix * mvPosition;')),
+    f=>f.replace('#include <common>','#include <common>\nvarying float vAl,vTone;'+(solo(look)?'':'varying float vAr;\n'+NOISE)).replace('#include <map_fragment>',solo(look)?'diffuseColor.rgb*=(.35+.9*vAl)*(.7+.7*vTone);':'float st=n3(vec3(vAr*9.,vAl*1.6,vTone*40.)); diffuseColor.rgb*=(.42+.72*vAl)*(.80+.40*vTone)*(.72+.56*st);').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(!gl_FrontFacing) normal=-normal;').replace('#include <aomap_fragment>','float dk=.12+.88*smoothstep(.0,.9,vAl); reflectedLight.indirectDiffuse*=dk; reflectedLight.directSpecular*=dk; reflectedLight.indirectSpecular*=dk;')) }
+/* Brows and lashes: they ride on the skin. */
+export function fine(look,hands){ return wire(new THREE.MeshPhysicalMaterial({color:C(look.browColor||look.hairColor),roughness:.9,specularIntensity:.25,envMapIntensity:.3,side:THREE.DoubleSide}),hands,v=>bent(v,'soft').replace('#include <common>','#include <common>\nattribute float soft;').replace('#include <project_vertex>','#include <project_vertex>\n{ vec4 nearer=projectionMatrix*vec4(mvPosition.xyz*(1.-.003/length(mvPosition.xyz)),1.); gl_Position.z=nearer.z/nearer.w*gl_Position.w; } /* hair lies on the skin, never under it */')) }
+const PATTERN={ stripes:'diffuseColor.rgb=mix(diffuseColor.rgb,uC2,smoothstep(-.10,.10,sin(mm.y*.33+mm.z*.02)-.15));',
+  rings:'{ vec2 q=vec2(mm.x+mm.z*.5,mm.y)/38.; q.x+=mod(floor(q.y),2.)*.5; q=fract(q)-.5; float d=length(q), a=atan(q.y,q.x); vec3 k=mix(uC2,uC3,step(.5,fract(d*7.))); k=mix(k,uC2,smoothstep(.035,.03,length(vec2(d-.43,fract(a*2.2282+.5)*.45-.225)))); diffuseColor.rgb=mix(diffuseColor.rgb,k,smoothstep(.40,.385,d)); }',
+  open:'{ float y=mm.y-uCol.x*1000.; float w=max(0.,46.+y*.30+mm.z*.05); float d=w-abs(mm.x); float fr=step(0.,mm.z-uCol.z*1000.); diffuseColor.rgb=mix(diffuseColor.rgb,uC2,smoothstep(-.4,.4,d)*fr); diffuseColor.rgb*=1.-.8*(1.-smoothstep(.5,1.5,abs(d)))*fr; }',
+  placket:'{ float fr=step(0.,mm.z-uCol.z*1000.), y=mm.y-uCol.x*1000.; float d=min(abs(abs(mm.x)-11.)+step(-118.,-y)*99.,length(vec2(max(0.,abs(mm.x)-11.),y+118.))); diffuseColor.rgb*=1.-.55*(1.-smoothstep(.4,1.2,d))*fr; float b=length(vec2(mm.x,fract(y/26.)*26.-13.)); diffuseColor.rgb=mix(diffuseColor.rgb,uC2,(1.-smoothstep(3.4,3.9,b))*fr*step(-118.,y)); }',
+  yoke:'{ float y=mm.y-uCol.x*1000.; float r=length(vec2(mm.x,(mm.z-uCol.z*1000.)*.9)); diffuseColor.rgb=mix(diffuseColor.rgb,uC2,smoothstep(.0,.1,sin(r*.55))*step(r,118.)*step(66.,r)); }',
+  sash:'{ float d=mm.x*.62+(mm.y-uCol.x*1000.)+62.; float fr=step(0.,mm.z-uCol.z*1000.); diffuseColor.rgb=mix(diffuseColor.rgb,uC2,smoothstep(26.,25.,abs(d))*fr); diffuseColor.rgb=mix(diffuseColor.rgb,uC3,smoothstep(1.2,.8,abs(abs(d)-19.))*fr); }' };
+export function print(cols){ const c=document.createElement('canvas'); c.width=c.height=512; const g=c.getContext('2d'), [a,b,k]=cols; g.fillStyle=k; g.fillRect(0,0,512,512);
+  for(let y=-1;y<5;y++) for(let x=-1;x<5;x++){ const X=x*128+(y&1?64:0)+64, Y=y*128+64; for(const [r,f] of [[62,a],[52,k],[45,b],[35,a],[27,k],[19,b],[9,a]]){ g.fillStyle=f; g.beginPath(); g.arc(X,Y,r,0,7); g.fill() } g.fillStyle=b; for(let i=0;i<14;i++){ const t=i/14*6.283; g.beginPath(); g.arc(X+Math.cos(t)*57,Y+Math.sin(t)*57,2.6,0,7); g.fill() } }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return t }
+/* Anything that isn't skin, hair or cotton: plastic, leather, metal, printed cloth. */
+export function plain(color,{roughness=.6,clearcoat=0,metal=0,glow=0,weave=null,repeat=[5,1.6]}={}){ const m=new THREE.MeshPhysicalMaterial({color:weave?'#fff':color,roughness,clearcoat,clearcoatRoughness:.3,metalness:metal,side:THREE.DoubleSide}); if(glow){ m.emissive=C(color); m.emissiveIntensity=glow } if(weave){ m.map=print([color,...weave]); m.map.repeat.set(...repeat) }
+  m.onBeforeCompile=s=>{ s.fragmentShader=paint(s.fragmentShader) }; m.customProgramCacheKey=()=>'wear'+!!weave; return m }
+export function cotton(look,collar,rib){ const m=new THREE.MeshPhysicalMaterial({color:C(look.cloth),roughness:.95,sheen:.35,sheenRoughness:.6,sheenColor:C(look.cloth).lerp(C('#fff'),.25),side:THREE.DoubleSide,specularIntensity:.2}), u={uCol:{value:new THREE.Vector3(...collar)},uC2:{value:C(look.cloth2||look.cloth)},uC3:{value:C(look.cloth3||look.cloth)}}, pat=rib?'':PATTERN[look.pattern]||''; if(rib&&look.rib) m.color=C(look.rib); m.tag=(rib?'rib':'')+(look.pattern||'')+(look.rib||'');
+  return wire(m,u,v=>v.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;'),
+    f=>f.replace('#include <common>','#include <common>\nvarying vec3 vRest; uniform vec3 uCol,uC2,uC3; float knitH, band;\n'+NOISE).replace('#include <map_fragment>',`float edge=(uCol.x-uCol.y*(vRest.z-uCol.z)-vRest.y)*1000./sqrt(1.+uCol.y*uCol.y); ${rib?'band=1.;':'if(edge<3.5) discard; band=0.;'} vec3 mm=vRest*1000.; ${pat} float ft=length(fwidth(mm)), an=atan(mm.x,mm.z-uCol.z*1000.+10.);
+      vec2 k=vec2(mm.x+mm.z*.6,mm.y)*vec2(3.6,4.4); float knit=.5+.5*sin(k.x)*sin(k.y+abs(sin(k.x*.5))*2.4), rib=.5+.5*sin(an*190.); knitH=mix(knit,rib,band); float see=1.-smoothstep(.25,.9,ft); diffuseColor.rgb*=mix(.94,.74+.36*knitH,see*mix(1.,.7,band)); diffuseColor.rgb*=.93+.12*n3(mm*.05); ${rib?'':'diffuseColor.rgb*=1.-.45*smoothstep(20.,16.8,edge);'} if(!gl_FrontFacing) diffuseColor.rgb*=.35;`)) }
+export function enamel(){ const m=new THREE.MeshPhysicalMaterial({color:'#d8ccb6',roughness:.25,specularIntensity:.6,envMapIntensity:.5}); /* lips and cheeks keep the light off the back teeth */
+  return wire(m,{},v=>v.replace('#include <common>','#include <common>\nvarying float vX;').replace('#include <begin_vertex>','#include <begin_vertex>\nvX=abs(position.x)*1000.;'),f=>f.replace('#include <common>','#include <common>\nvarying float vX;').replace('#include <aomap_fragment>','float cave=mix(.86,.16,smoothstep(5.,24.,vX)); reflectedLight.directDiffuse*=cave; reflectedLight.indirectDiffuse*=cave; reflectedLight.directSpecular*=cave*cave; reflectedLight.indirectSpecular*=cave*cave;')) }
+export const tongue=hands=>new THREE.MeshPhysicalMaterial({color:'#8f3a38',roughness:.34});

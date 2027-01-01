@@ -33,7 +33,7 @@ const wavOf = x => { const w = Buffer.alloc(44 + x.length * 2); w.write('RIFF', 
   const tab = k => p.click('#tab-' + k);
   await p.goto(url); await p.click('#write'); await p.fill('#ptitle', 'Road talk'); await p.fill('#ptext', 'Ada: Is the road free? (3s)\nTunde: Leave now, now.\n\nAda: Remember: carry water. (2 sec)'); await shot('e1-write'); await p.click('#puse');
   assert.deepEqual(await p.locator('#lines button > span:first-child').allInnerTexts().then(a => a.map(v => v.replace(/\s+/g, ' '))), ['AdaIs the road free?', 'TundeLeave now, now.', 'AdaRemember: carry water.'].map(v => v)); await p.getByText('Ada · Line 1 of 3').waitFor();
-  assert(await p.locator('#tight').isHidden()); assert(await p.locator('#tabs').isHidden(), 'only the lines before there is a take');
+  assert(await p.locator('#tight').isHidden()); assert.deepEqual(await p.locator('#tabs button:visible').allInnerTexts(), ['Lines','Words'], 'lines and words before there is a take');
 
   // A take that runs over its time says so. Tightened and fitted, it is as long as its line.
   await take(4300); await p.getByText('and the line has 3 s').waitFor(); await shot('e2-over');

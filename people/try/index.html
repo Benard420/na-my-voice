@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Na My Voice hero, try him</title>
+<meta name="claude:search" content="A private page for trying the first Na My Voice character, a 3D anime game hero. His eyes follow the pointer, his cheek can be pulled, he plays feelings such as laugh and wink, and his lips follow a voice from the microphone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f1f1f2,#0e0d0d);--ink:light-dark(#171515,#f5f3f3);--soft:light-dark(#524c4b,#c8c1c0);--fill:light-dark(#fff,#252222);--fill2:light-dark(#e6e4e5,#383333);
+  --rec:#b0261a;--rec2:#961e13;--wall:light-dark(#efc9bd,#5a1a11);--lamp:light-dark(#fbe6de,#a83a2a);--say:light-dark(#4a1a13,#ffe9e2);
+  --spring:linear(0,.18 7%,.61 18%,.92 30%,1.05 40%,1.07 47%,1.03 58%,.99 72%,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;scrollbar-width:none}::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto minmax(320px,1fr) auto;gap:16px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;text-align:center;justify-items:center}
+h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+#stage{position:relative;width:100%;max-width:960px;border-radius:40px;overflow:hidden;background:radial-gradient(70% 62% at 50% 46%,var(--lamp),var(--wall));contain:strict;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .25s}
+#stage.ready canvas{opacity:1}#stage.skin canvas{cursor:grab}#stage.pull canvas{cursor:grabbing}
+#say{position:absolute;inset:24px 24px auto;margin:0;font-weight:500;color:var(--say);text-wrap:balance;pointer-events:none}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+#deck{display:grid;gap:12px;width:100%;max-width:960px;justify-items:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+button{font:inherit;font-weight:600;color:inherit;border:0;border-radius:99px;min-height:44px;padding:0 20px;background:var(--fill);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transition:background-color .15s,scale .35s var(--spring)}
+@media(hover:hover){button:hover:not(:disabled){background:var(--fill2)}#talk:hover:not(:disabled){background:var(--rec2)}}
+button:active:not(:disabled){scale:.95}button:disabled{opacity:.55;cursor:default}
+#talk{background:var(--rec);color:#fff;min-height:52px;padding:0 28px;min-width:172px}#hear{min-height:52px;padding:0 24px;min-width:172px}
+:focus-visible{outline:3px solid light-dark(#1f5fbf,#8fbcff);outline-offset:3px}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){body{gap:12px;padding:12px}#stage{border-radius:32px}#say{inset:18px 18px auto}#feel button{padding:0 16px}#talk,#hear{min-width:0;padding:0 22px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.js","three/addons/":"./three/"}}</script>
+</head>
+<body>
+<h1>Na My Voice</h1>
+<div id="stage"><canvas aria-label="A young man with short twists and red headphones. He looks at your pointer." role="img"></canvas><p id="say" role="status">He is on his way</p></div>
+<div id="deck">
+  <div class="row"><button id="talk" disabled></button><button id="hear" disabled></button></div>
+  <div class="row" id="feel" role="group" aria-label="Feelings"></div>
+</div>
+<script type="module">
+{
+const $=id=>document.getElementById(id), stage=$('stage'), canvas=stage.querySelector('canvas'), say=$('say');
+const tell=s=>{ if(say.textContent!==s) say.textContent=s }, HINT='Pull his cheek';
+const ICON={mic:'<svg viewBox="4 2 16 20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',stop:'<svg viewBox="5 5 14 14" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',play:'<svg viewBox="6 4 14 16" aria-hidden="true"><path d="M7.5 5.5l11 6.500-11 6.500z" fill="currentColor"/></svg>'};
+const face=(b,icon,word)=>{ b.innerHTML=ICON[icon]; b.append(word) };
+face($('talk'),'mic','Talk to him'); face($('hear'),'play','Hear him talk');
+const MOVES=[['Wave','play','wave'],['Lean in','play','corner'],['Smile','feel','smile'],['Laugh','feel','laugh'],['Wink','feel','wink'],['Surprise','feel','surprise'],['Unsure','feel','doubt'],['Sad','feel','sad']];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+for(const [word,kind,name] of MOVES){ if(calm&&kind==='play') continue; const b=document.createElement('button'); b.textContent=word; b.disabled=true; b.onclick=()=>hero?.[kind](name); $('feel').append(b) }
+let hero=null;
+const start=async()=>{
+  const [{studio},{make},{actor},{life},{Lips}]=await Promise.all(['person','made','act','life','lips'].map(n=>import('./'+n+'.js')));
+  const room=studio(canvas), who=await make(room,'./','hero',{kind:'.data.js'}), pose=actor(who), {touch}=who; room.aim(who.head);
+  /* size: he fits a tall phone and a wide screen alike */
+  let W=0,H=0,box,fine=Math.min(2,devicePixelRatio||1),wide=1,edge=1,tuck=0; const NEAR=1.42;
+  const size=()=>{ box=stage.getBoundingClientRect(); if(!box.width) return; if(box.width!==W||box.height!==H){ W=box.width; H=box.height; room.resize(W,H,fine) } const a=W/H; wide=a<1?Math.pow(1/a,.75):1; tuck=Math.max(0,Math.min(1,(1.25-a)/.4)); edge=NEAR*1.4*wide*.1763*a/.36 };
+  new ResizeObserver(size).observe(stage); size();
+  hero=life({calm,near:NEAR}); if(!calm) hero.play('enter');
+
+  /* pointer: he looks at it, the skin gives under it, and a press on his face takes hold */
+  let px=0,py=0,seen=-1e9,inside=false,over=false,grip=null,downY=0; const ndc=e=>{ box=stage.getBoundingClientRect(); return [(e.clientX-box.left)/W*2-1,1-(e.clientY-box.top)/H*2] };
+  addEventListener('pointermove',e=>{ [px,py]=ndc(e); seen=performance.now(); inside=e.target===canvas&&e.pointerType!=='touch' },{passive:true});
+  document.addEventListener('pointerleave',()=>{ seen=-1e9; inside=false });
+  canvas.addEventListener('pointerdown',e=>{ [px,py]=ndc(e); seen=performance.now(); if(touch.hold(px,py)){ grip=e.pointerId; downY=py; canvas.setPointerCapture(e.pointerId); stage.classList.add('pull') } });
+  const free=e=>{ if(grip===null||e.pointerId!==grip) return; grip=null; touch.free(); stage.classList.remove('pull') }; canvas.addEventListener('pointerup',free); canvas.addEventListener('pointercancel',free);
+  canvas.addEventListener('touchstart',e=>{ const [x,y]=ndc(e.touches[0]); if(touch.at(x,y)) e.preventDefault() },{passive:false});
+
+  /* sound: a line of his own, the microphone live, and what you just said played back through his mouth */
+  let ac,node=null,plan=null,t0=0,mic=null,live=null,steady=null,ear=null,data=null,code=0,talking=false,heardAt=0,mine=null,clip=null;
+  const wake=()=>{ ac||=new AudioContext(); return ac.resume() };
+  const hush=()=>{ if(node){ node.onended=null; try{ node.stop() }catch{} node=null } plan=null; talking=!!mic; code=0; face($('hear'),'play',mine?'Play it back':'Hear him talk') };
+  const speak=async()=>{ if(node) return hush(); await wake(); if(!mine&&!clip) clip=await ac.decodeAudioData(await (await fetch('./hello.mp3')).arrayBuffer()); const b=mine||clip, rows=Lips.read(b.getChannelData(0),b.sampleRate); while(!rows.plan) await new Promise(r=>setTimeout(r,20)); plan=rows.plan; node=ac.createBufferSource(); node.buffer=b; node.connect(ac.destination); node.onended=hush; t0=ac.currentTime; node.start(); talking=true; face($('hear'),'stop','Stop') };
+  $('hear').onclick=()=>speak().catch(()=>{ hush(); tell('That sound would not play') });
+  const close=()=>{ mic.stream.getTracks().forEach(t=>t.stop()); mic.src.disconnect(); mic=null; talking=false; code=0; face($('talk'),'mic','Talk to him'); $('hear').disabled=false; tell(HINT) };
+  const listen=async()=>{ if(mic){ const r=mic.rec; if(r?.state==='recording') r.stop(); return close() } hush(); wake(); const stream=await navigator.mediaDevices.getUserMedia({audio:true}); const src=ac.createMediaStreamSource(stream), rec=window.MediaRecorder?new MediaRecorder(stream):null, bits=[]; ear=ac.createAnalyser(); ear.fftSize=2048; data=new Float32Array(2048); src.connect(ear); live=Lips.live(); steady=Lips.steady();
+    if(rec){ rec.ondataavailable=e=>bits.push(e.data); rec.onstop=async()=>{ try{ mine=await ac.decodeAudioData(await new Blob(bits,{type:rec.mimeType}).arrayBuffer()); hush() }catch{} }; rec.start() }
+    mic={stream,src,rec}; talking=true; $('hear').disabled=true; face($('talk'),'stop','Stop'); tell('He is saying what you say') };
+  $('talk').onclick=()=>listen().catch(e=>{ mic=null; talking=false; tell(e.name==='NotFoundError'?'No microphone found':'The microphone is off here. Allow it for this page and press again.') });
+  const mouth=()=>{ if(node&&plan) code=plan[Math.floor((ac.currentTime-t0)*40+1.5)]||0; else if(mic&&ac.currentTime-heardAt>=.025){ heardAt=ac.currentTime; ear.getFloatTimeDomainData(data); code=steady(live(data,ac.sampleRate)) } };
+
+  /* one loop, asleep while the page or the stage is out of sight */
+  let id=0,last=0,slow=16,shown=false,visible=true;
+  const frame=now=>{ id=requestAnimationFrame(frame); const gap=now-last, dt=Math.min(.06,gap/1000||.016); last=now;
+    if(gap<300) slow+=(gap-slow)*.05; if(slow>38&&fine>1&&now>4000){ fine=fine>1.5?1.5:1; slow=16; room.resize(W,H,fine) }
+    mouth(); const near=now-seen<4000, h=touch.held; if(h) touch.drag(px,py);
+    const hit=!h&&inside?touch.hover(px,py):(!h&&touch.hover(),null); if(over!==!!hit){ over=!!hit; stage.classList.toggle('skin',over) } touch.step(dt);
+    const face=.12, k=v=>Math.max(-1,Math.min(1,v)); pose(hero.step(dt,{look:near?[k(px*1.3*Math.min(1.4,W/H)),k((py-face)*1.3)]:[0,0],care:near?1:0,hover:over,talking,code,held:h&&{side:h.side,much:h.much,dy:k(downY-py)},edge,wide,tuck}));
+    room.R.render(room.S,room.cam); if(!shown){ shown=true; stage.classList.add('ready'); tell(HINT); for(const b of document.querySelectorAll('button')) b.disabled=false } };
+  const go=()=>{ const on=visible&&!document.hidden; if(on&&!id){ last=performance.now(); id=requestAnimationFrame(frame) } else if(!on&&id){ cancelAnimationFrame(id); id=0 } };
+  new IntersectionObserver(([e])=>{ visible=e.isIntersecting; go() }).observe(stage); document.addEventListener('visibilitychange',go); go();
+  window.tryHim={hero,touch,speed:()=>slow,mouth:()=>code};
+};
+start().catch(e=>{ console.error(e); const i=new Image(); i.id='still'; i.alt='A young man with short twists and red headphones'; i.src='./hero.webp'; canvas.replaceWith(i); tell('This browser cannot draw him in 3D, so here is his picture'); $('deck').hidden=true });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+Andika maandishi
+Hariri maandishi
+Yape maandishi haya jina
+Mstari mmoja kwa kila rekodi. Jina na nukta mbili humpa mhusika mstari huo. Muda kwenye mabano, kama (3s), ni urefu wake.
+Futa maandishi
+Ghairi
+Tumia maandishi haya
+Ipe rekodi hii jina
+Ongeza faili ya sauti
+Maikrofoni
+Ondoa kelele
+Punguza vimya
+Itoshe sekunde {n}
+Rejesha vitelezi
+Tumia faili ya sauti
+Futa rekodi hii
+Kitu kingine
+Inarekodi
+Imesitishwa
+Mstari {i} kati ya {n}
+Jaribio {n}
+Rekodi
+Rekodi tena
+Sitisha
+Simamisha
+Endelea
+Cheza
+Mstari unaofuata
+Rekodi mpya
+Inaandaa
+Inahifadhi
+Inafungua maikrofoni
+Unataka kusema nini?
+Mistari
+Sauti
+Hariri
+Maneno
+Sauti yangu
+Mwanamke
+Mwanamume
+Mtoto
+Bibi kizee
+Babu mzee
+Msimulizi
+Mtamba hadithi
+Mtangazaji wa redio
+Podikasti
+Tangazo
+Trela ya filamu
+Uwanja
+Roboti
+Auto-tune
+Katuni
+Jitu
+Mnong’ono
+Simu
+Kipaza sauti
+Kimo cha sauti
+Kina
+Besi
+Mng’ao
+Ulinganifu
+Kasi
+Watu
+Masoko
+Wahusika
+Pakua rekodi {n}
+Imepakuliwa.
+Imepakuliwa, pamoja na manukuu ya kila mstari.
+kati ya {t}
+kati ya takriban {t}
+Lugha
+Andika nilichosema
+Andika tena
+Mara ya kwanza tu: MB {n} za kupakua. Rekodi yako inabaki kwenye kifaa hiki.
+Inajiandaa: {n}%
+Inasikiliza. Inaweza kuchukua dakika moja au mbili.
+Isome na urekebishe palipokosewa.
+Tafsiri kwa
+Tafsiri maandishi haya
+Tafsiri maneno haya
+Inatafsiri {i} kati ya {n}
+Hii inahitaji AI unayotumia tayari. Nakili ombi, mpe Claude au AI yoyote, kisha bandika jibu hapa.
+Nakili ombi
+Imenakiliwa.
+Bandika jibu hapa
+Tumia tafsiri hii
+Hakuna maikrofoni iliyopatikana. Unganisha moja, au ongeza faili ya sauti.
+Hakuna sauti iliyosikika. Hakikisha maikrofoni sahihi imewashwa, kisha urekodi tena.
+Sauti ni ndogo sana. Sogea karibu na maikrofoni na urekodi tena.
+Sauti ni kubwa mno mahali fulani. Sogea nyuma kidogo na urekodi tena.
+Rekodi hii ni sekunde {a} na mstari una sekunde {b}.
+Haikufaulu. Angalia intaneti yako na ujaribu tena.
+Zana za bure bado zinajifunza lugha hii, kwa hiyo tarajia makosa zaidi.
+Jibu linapaswa kuwa na mistari {n}. Bandika jibu lote.
+Lugha hii ni kubwa mno kwa simu. Fungua ukurasa huu kwenye kompyuta.
+Itumie na Claude au Codex
+Tafuta lugha
+Hakuna kilichopatikana
+Nani anazungumza?
+Bila uso
+Uso {n}
+Badilisha uso
+Juu
+Chini
+Ndogo
+Kubwa
+Polepole
+Haraka
+Nyembamba
+Nzito
+Laini
+Kali
+Asili
+Roboti
+Sikiliza kwa {l}
+Soma mstari huu kwa {l}
+Sauti ya kompyuta inasoma, si yako.
+Mara ya kwanza tu: MB {n} za kupakua.
+Inasoma {i} kati ya {n}
+Sauti hii haiwezi kutamka {x}. Iandike jinsi inavyosikika.
+Bado hakuna sauti ya bure ya {l}.

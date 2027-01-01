@@ -25,6 +25,10 @@ function speech(hz, secs = 3) { const x = new Float32Array(sr * secs); let ph = 
     const slow = await Voice.change(x, sr, { speed: -10 }); near(slow.length / x.length, Math.SQRT2, .01, 'slower');
     for (const v of Object.keys(Voice.VOICES)) { const y = await Voice.change(x, sr, { voice: v, bass: 12, bright: 10 }); assert(y.every(s => Math.abs(s) <= .98), v + ' is clean') }
   }
+  { // A dull hum has nothing above 4 kHz, so anything heard there was added by the change itself: the click on every beat that once blurred the voices.
+    const n = 48000 * 1.5, x = Float32Array.from({ length: n }, (_, i) => { let v = 0; for (let h = 1; h < 12; h++) v += Math.sin(2 * Math.PI * 130 * h * i / 48000 + h * h) / h; return v * .1 * Math.min(1, i / 9600, (n - i) / 9600) });
+    const top = y => { let a = 0, b = 0, p = 0, q = 0; for (let i = 4; i < y.length; i++) { const d = y[i] - 4 * y[i - 1] + 6 * y[i - 2] - 4 * y[i - 3] + y[i - 4]; a += d * d; b += y[i] ** 2 } return 10 * Math.log10(a / b) };
+    for (const v of ['man', 'narrator', 'radio', 'trailer']) { const y = await Voice.change(x, 48000, { voice: v }); assert(top(y) < -55, v + ' adds haze: ' + top(y).toFixed(1) + ' dB') } }
   for (const x of [new Float32Array(0), new Float32Array(300), new Float32Array(sr)]) assert((await Voice.change(x, sr, { voice: 'oldman' })).every(isFinite), 'silence and very short takes are fine');
 
   // Changing the voice adds no noise: with a faint hiss under the voice, the gaps between words stay at least 40 dB under it.

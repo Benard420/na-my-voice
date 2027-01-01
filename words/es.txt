@@ -1,0 +1,122 @@
+Escribir un guion
+Editar guion
+Ponle nombre al guion
+Una línea por grabación. Un nombre y dos puntos dan la línea a un personaje. Un tiempo entre paréntesis, como (3s), es lo que dura.
+Borrar guion
+Cancelar
+Usar este guion
+Ponle nombre a la grabación
+Añadir un archivo de audio
+Micrófono
+Quitar ruido
+Acortar pausas
+Ajustar a {n} s
+Restablecer
+Usar un archivo de audio
+Borrar toma
+Otra cosa
+Grabando
+En pausa
+Línea {i} de {n}
+Toma {n}
+Grabar
+Grabar otra vez
+Pausa
+Detener
+Continuar
+Escuchar
+Línea siguiente
+Nueva grabación
+Preparando
+Guardando
+Abriendo el micrófono
+¿Qué quieres decir?
+Líneas
+Voz
+Editar
+Palabras
+Mi voz
+Mujer
+Hombre
+Niño
+Anciana
+Anciano
+Narrador
+Cuentacuentos
+Locutor de radio
+Pódcast
+Promo
+Tráiler
+Estadio
+Robot
+Auto-tune
+Dibujo animado
+Gigante
+Susurro
+Llamada
+Megáfono
+Tono
+Profundidad
+Graves
+Brillo
+Afinación
+Velocidad
+Personas
+Marketing
+Personajes
+Descargar {n} grabación(es)
+Descargado.
+Descargado, con subtítulos para cada línea.
+de {t}
+de unos {t}
+Idioma
+Escribir lo que dije
+Escribirlo otra vez
+Solo la primera vez: {n} MB de descarga. Tu grabación se queda en este dispositivo.
+Preparando: {n} %
+Escuchando. Puede tardar uno o dos minutos.
+Léelo y corrige lo que esté mal.
+Traducir a
+Traducir este guion
+Traducir estas palabras
+Traduciendo {i} de {n}
+Para este necesitas una IA que ya uses. Copia la petición, dásela a Claude o a cualquier IA y pega aquí su respuesta.
+Copiar la petición
+Copiado.
+Pega aquí la respuesta
+Usar esta traducción
+No se encontró ningún micrófono. Conecta uno o añade un archivo de audio.
+No se captó ningún sonido. Comprueba que el micrófono correcto esté activo y graba otra vez.
+Esta toma se oye muy bajo. Acércate al micrófono y graba otra vez.
+Esta toma está demasiado alta en algunas partes. Aléjate un poco y graba otra vez.
+Esta toma dura {a} s y la línea tiene {b} s.
+No ha funcionado. Revisa tu conexión e inténtalo de nuevo.
+Las herramientas gratuitas aún están aprendiendo este idioma, así que habrá más errores.
+La respuesta debe tener {n} líneas. Pégala entera.
+Este idioma pesa demasiado para un teléfono. Abre esta página en un ordenador.
+Úsalo con Claude o Codex
+Buscar un idioma
+Sin resultados
+¿Quién habla?
+Sin cara
+Cara {n}
+Cambiar cara
+Más agudo
+Más grave
+Pequeña
+Grande
+Lento
+Rápido
+Fina
+Llena
+Suave
+Nítida
+Natural
+Robot
+Escuchar en {l}
+Leer esta línea en {l}
+Lo lee una voz de ordenador, no la tuya.
+Solo la primera vez: {n} MB de descarga.
+Leyendo {i} de {n}
+Esta voz no puede decir {x}. Escríbelo como suena.
+Todavía no hay una voz gratuita en {l}.

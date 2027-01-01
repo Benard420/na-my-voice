@@ -5,11 +5,11 @@ const Voice = (() => {
   const VOICES = { mine:{},
     // People. Pitch, head size and pace each differ, so no two can be mistaken for each other.
     woman:{to:255,lift:1.12,head:1.8,range:1.2,bass:-4,bright:2}, man:{to:92,head:-.6,range:.9,bass:4}, child:{to:345,lift:1.45,head:3.8,range:1.3,speed:1.05,bass:-6,bright:1},
-    oldwoman:{to:178,head:1.1,range:1.2,old:1,speed:.86,breath:.35,bass:-8}, oldman:{to:122,head:-.2,range:1.15,old:1,speed:.82,breath:.3},
+    oldwoman:{to:178,head:1.1,range:1.2,old:1,speed:.86,breath:.35,bass:-8,dull:1.5}, oldman:{to:122,head:-.2,range:1.15,old:1,speed:.82,breath:.3,dull:2},
     // Marketing. Podcast and Promo keep the speaker's own sound (`soft`); the others are different people.
-    narrator:{to:150,head:.1,range:.95,speed:.92,bass:3,bright:2,press:.5}, story:{to:212,head:.6,range:1.5,speed:.86,bass:7,bright:-5,press:.4,room:.07}, radio:{to:112,head:-.35,range:1.25,speed:1.07,bass:6,bright:5,press:1},
+    narrator:{to:150,head:.1,range:.95,speed:.92,bass:3,bright:2,press:.5}, story:{to:212,head:.6,range:1.5,speed:.86,bass:7,bright:-5,press:.4,room:.07,dull:2}, radio:{to:112,head:-.35,range:1.25,speed:1.07,bass:6,bright:5,press:1},
     podcast:{soft:1,semis:-2.5,bass:8,bright:1,press:.8}, promo:{soft:1,semis:3,speed:1.15,bass:-1,bright:5,press:1}, trailer:{to:76,head:-1.2,range:.7,speed:.8,bass:7,bright:5,press:.8,room:.1}, stadium:{soft:1,semis:1,speed:.9,bass:-2,bright:2,press:.8,room:.09,echo:[.36,.3]},
-    robot:{robot:1}, tune:{tune:1,range:1.4,bass:-2,bright:4}, cartoon:{to:470,head:5.6,wild:1,range:1.6,speed:1.12,bass:-8,bright:3}, giant:{to:54,head:-4.5,wild:1,range:1.1,speed:.72,bass:8,bright:-6,room:.07}, whisper:{whisper:1,bass:-9,bright:2,press:.5},
+    robot:{robot:1}, tune:{tune:1,range:1.4,bass:-2,bright:4}, cartoon:{to:470,head:5.6,wild:1,range:1.6,speed:1.12,bass:-8,bright:3}, giant:{to:54,head:-4.5,wild:1,range:1.1,speed:.72,bass:8,bright:-6,room:.07,dull:5}, whisper:{whisper:1,bass:-9,bright:2,press:.5},
     phone:{band:[320,3300],press:.6,drive:2}, megaphone:{band:[520,3800],press:.8,drive:4,echo:[.085,.25]} };
   const PLAIN = {voice:'mine',pitch:0,size:0,bass:0,bright:0,tune:0,speed:0};
   const changed = o => !!o && Object.keys(PLAIN).some(k => (o[k] ?? PLAIN[k]) !== PLAIN[k]);
@@ -95,11 +95,16 @@ const Voice = (() => {
         for(let d=-D;d<=D;d++){ let ab=0,aa=1e-12,bb=1e-12; for(let i=-h;i<h;i+=1){ const p=m.p+i, q=n.p+i+d; if(p<0||q<0||p>=x.length||q>=x.length) continue; const u=band(b,p), v=band(b,q); ab+=u*v; aa+=u*u; bb+=v*v } best=Math.max(best,ab/Math.sqrt(aa*bb)) } } return Math.min(1,Math.max(0,best)) }) });
     return raw.map((r,k)=>r&&r.map((v,b)=>{ let s=0,n=0; for(let j=k-2;j<=k+2;j++) if(raw[j]){ s+=raw[j][b]; n++ } return s/n })) }
 
+  // Reads between two samples along a curve. A straight line would lose the sharpest part of the sound.
+  const at=(x,u)=>{ const j=Math.floor(u); if(j<1||j+2>=x.length) return 0; const z=u-j, a=x[j-1], b=x[j], c=x[j+1], d=x[j+2]; return b+.5*z*(c-a+z*(2*a-5*b+4*c-d+z*(3*(b-c)+d-a))) };
+  // The part above `hz`, where the edge of every word is.
+  const edge=(x,sr,hz)=>{ const y=Float32Array.from(x), w=2*Math.PI*hz/sr, c=Math.cos(w); for(const back of [0,1]){ for(const Q of [.5412,1.3066]){ const a=Math.sin(w)/2/Q, a0=1+a, b0=(1+c)/2/a0, a1=-2*c/a0, a2=(1-a)/a0; let x1=0,x2=0,y1=0,y2=0; for(let i=0;i<y.length;i++){ const v=y[i], q=b0*(v-2*x1+x2)-a1*y1-a2*y2; x2=x1; x1=v; y2=y1; y1=q; y[i]=q } } y.reverse() } return y };
+
   const note=(scale,d)=>12*Math.floor(d/5)+scale[(d%5+5)%5];
 
-  // Rebuilds the voiced sound from its mouth shape at a new pitch, keeps the speaker's own consonants.
+  // Rebuilds the voiced sound from its mouth shape at a new pitch. The consonants and the crisp top of every vowel stay the speaker's own.
   async function rebuild(x, sr, M, o){
-    const {up, size, range, mid, speed, old, tune, root, breath, harm=0, clear=0, whisper=0}=o, N=sr>50000?4096:2048, H=N/2, out=new Float32Array(Math.round(x.length/speed)+1), st=steadiness(x,sr,M), shape=new Map(), scale=[0,2,4,7,9];
+    const {up, size, range, mid, speed, old, tune, root, breath, harm=0, clear=0, whisper=0}=o, N=sr>50000?4096:2048, H=N/2, out=new Float32Array(Math.round(x.length/speed)+1), st=steadiness(x,sr,M), shape=new Map(), scale=[0,2,4,7,9], CUT=2600, crisp=whisper?null:edge(x,sr,CUT/size), real=Math.sqrt(1-breath*breath);
     let seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647*2-1;
     const env=k=>{ let e=shape.get(k); if(!e){ e=mouth(x,M[k],sr,N); shape.set(k,e); if(shape.size>12) shape.delete(shape.keys().next().value) } return e };
     let t=0, k=0, wob=0, held=null, since=0, turn=Date.now(); if(!M.length) return out;
@@ -107,8 +112,8 @@ const Voice = (() => {
       if(Date.now()-turn>40){ await breathe(); turn=Date.now() }
       const src=t*speed; while(k<M.length-1&&Math.abs(M[k+1].p-src)<=Math.abs(M[k].p-src)) k++;
       const m=M[k];
-      if(!m.f){ const h=m.T, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)); held=null;
-        for(let i=a;i<=b;i++){ const u=(i-t)*Math.sqrt(size)+m.p, j=Math.floor(u); if(j<0||j+1>=x.length) continue; const z=u-j; out[i]+=(.5+.5*Math.cos(Math.PI*(i-t)/h))*(x[j]*(1-z)+x[j+1]*z) }
+      if(!m.f){ const h=m.T, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)), c=speed===1?m.p:Math.round(src); held=null;   // never the same slice twice, which would buzz
+        for(let i=a;i<=b;i++) out[i]+=(.5+.5*Math.cos(Math.PI*(i-t)/h))*at(x,(i-t)*Math.sqrt(size)+c);
         t+=m.T; continue }
       let f=mid*up*(m.f/mid)**range;
       if(tune){ const n=69+12*Math.log2(f/440)-root;       // snaps to a note at once and stays on it, like a sung line
@@ -119,17 +124,19 @@ const Voice = (() => {
       // mouth shape between this beat and the next, moved up or down for a smaller or larger head
       const nx=M[k+1]; let z=nx&&nx.f&&nx.p>m.p?Math.min(1,Math.max(0,(src-m.p)/(nx.p-m.p))):0; 
       const A=env(k), B=z?env(k+1):A, re=new Float64Array(N), im=new Float64Array(N), L=new Float64Array(H+1);
-      for(let i=0;i<=H;i++){ let u=i/size; if(i>.55*H) u=i-(.55*H-.55*H/size)*Math.max(0,(H-i)/(.45*H)); u=Math.min(H-1e-3,Math.max(0,u)); const j=Math.floor(u), g=u-j, a=A[j]+(A[j+1]-A[j])*g; L[i]=z?a+(B[j]+(B[j+1]-B[j])*g-a)*z:a }
+      for(let i=0;i<=H;i++){ let u=i/size; if(i>.55*H) u=i-(.55*H-.55*H/size)*Math.max(0,(H-i)/(.45*H)); u=Math.min(H-1e-3,Math.max(0,u)); const j=Math.floor(u), g=u-j, a=A[j]+(A[j+1]-A[j])*g; L[i]=(z?a+(B[j]+(B[j+1]-B[j])*g-a)*z:a)+4*Math.log(Math.min(1,Math.max(.03,i/H*sr/140))) }
       for(let i=0;i<N;i++) re[i]=L[i<=H?i:N-i]/2; fft(re,im,true);         // smallest delay that gives this shape
       for(let i=0;i<N;i++){ re[i]*=i===0||i===H?1:i<H?2:0; im[i]=0 } fft(re,im);
       const S=st[k]||[1,1,.6,.3], voiced=new Float64Array(H+1);
       for(let i=0;i<=H;i++){ const hz=i/H*sr/2, c=[500,2200,4800,9000]; let b=0; while(b<3&&hz>c[b+1]) b++; const g=b<3?Math.min(1,Math.max(0,(hz-c[b])/(c[b+1]-c[b]))):0, v=S[b]*(1-g)+(b<3?S[b+1]:S[3])*g; voiced[i]=whisper?0:Math.min(1,Math.max(clear||0,Math.max([.99,.95,.82,.55][b]*(1-g)+[.95,.82,.55,.55][b]*g,v*v)*(1-breath*Math.min(1,hz/3500)))) }
       const nr=new Float64Array(N), ni=new Float64Array(N), len=Math.min(N>>1,Math.round(P)); let mean=0; for(let i=0;i<len;i++){ nr[i]=Math.sqrt(-2*Math.log((rnd()+1)/2+1e-9))*Math.cos(Math.PI*rnd()); mean+=nr[i] } for(let i=0;i<len;i++) nr[i]-=mean/len; fft(nr,ni);
       const start=Math.floor(t), frac=t-start, amp=Math.sqrt(P);
-      for(let i=0;i<=H;i++){ const g=Math.exp(re[i]), hz=i/H*sr/2, cut=Math.min(1,(hz/70)**2), hr=g*Math.cos(im[i])*cut, hi=g*Math.sin(im[i])*cut, d=-2*Math.PI*i*frac/N, pv=amp*Math.sqrt(voiced[i]), pn=Math.sqrt(1-voiced[i]);
+      for(let i=0;i<=H;i++){ const hz=i/H*sr/2, top=crisp?1/(1+(hz/CUT)**8):1, g=Math.exp(re[i])*(top+(1-top)*breath), hr=g*Math.cos(im[i]), hi=g*Math.sin(im[i]), d=-2*Math.PI*i*frac/N, pv=amp*Math.sqrt(voiced[i]), pn=Math.sqrt(1-voiced[i]);
         const er=pv*Math.cos(d)+pn*nr[i], ei=pv*Math.sin(d)+pn*ni[i]; re[i]=hr*er-hi*ei; im[i]=hr*ei+hi*er }
       im[0]=im[H]=0; for(let i=1;i<H;i++){ re[N-i]=re[i]; im[N-i]=-im[i] } fft(re,im,true);
       const end=Math.min(H,out.length-start), gain=old?1+.12*Math.sin(t/sr*2*Math.PI*5.1+1)+.08*rnd():1; for(let i=0;i<end;i++) out[start+i]+=gain*re[i]*(i>H*.75?(H-i)/(H*.25):1);
+      for(let i=1;i<=Math.min(240,start);i++) out[start-i]+=gain*re[N-i]*(.5+.5*Math.cos(Math.PI*i/241));   // the moment before the beat; cutting it off is what buzzed
+      if(crisp){ const h=m.T/size, g=gain*real*Math.sqrt(P/m.T*size), a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)); for(let i=a;i<=b;i++) out[i]+=g*(.5+.5*Math.cos(Math.PI*(i-t)/h))*at(crisp,(i-t)*size+m.p) }
       t+=P }
     return out }
 
@@ -137,8 +144,8 @@ const Voice = (() => {
   function splice(x, sr, M, up, speed){
     const out=new Float32Array(Math.round(x.length/speed)+1); let t=0, k=0; if(!M.length) return out;
     while(t<out.length){ const src=t*speed; while(k<M.length-1&&Math.abs(M[k+1].p-src)<=Math.abs(M[k].p-src)) k++;
-      const m=M[k], h=m.T, P=m.f?m.T/up:m.T, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h));
-      for(let i=a;i<=b;i++){ const u=i-t+m.p, j=Math.floor(u); if(j<0||j+1>=x.length) continue; const z=u-j; out[i]+=P/h*(.5+.5*Math.cos(Math.PI*(i-t)/h))*(x[j]*(1-z)+x[j+1]*z) }
+      const m=M[k], h=m.T, P=m.f?m.T/up:m.T, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)), c=(m.f||speed===1?m.p:Math.round(src))-Math.round(t);   // whole samples, so nothing is blurred
+      for(let i=a;i<=b;i++) if(x[i+c]!==undefined) out[i]+=(m.f?P/h:1)*(.5+.5*Math.cos(Math.PI*(i-t)/h))*x[i+c];
       t+=P }
     return out }
 
@@ -147,7 +154,7 @@ const Voice = (() => {
     const out=new Float32Array(Math.round(x.length/speed)+1); let t=0, k=0;
     while(t<out.length){ const src=t*speed; while(k<M.length-1&&Math.abs(M[k+1].p-src)<=Math.abs(M[k].p-src)) k++;
       const m=M[k], P=m.f?sr/Math.min(600,Math.max(50,f)):m.T, h=m.T/size, a=Math.max(0,Math.ceil(t-h)), b=Math.min(out.length-1,Math.floor(t+h)), gain=Math.min(1.6,P/h);
-      for(let i=a;i<=b;i++){ const u=(i-t)*size+m.p, j=Math.floor(u); if(j<0||j+1>=x.length) continue; const z=u-j; out[i]+=gain*(.5+.5*Math.cos(Math.PI*(i-t)/h))*(x[j]*(1-z)+x[j+1]*z) }
+      for(let i=a;i<=b;i++){ out[i]+=gain*(.5+.5*Math.cos(Math.PI*(i-t)/h))*at(x,(i-t)*size+m.p) }
       t+=P }
     const L=Math.round(sr*.0062), z=new Float32Array(L); for(let i=0;i<out.length;i++){ const w=z[i%L]; z[i%L]=out[i]+.55*w; out[i]=.6*out[i]+.6*w } shelf(out,sr,2500,4,true);
     return out }
@@ -177,6 +184,7 @@ const Voice = (() => {
     if(v.bass) shelf(out,sr,200,v.bass); if(v.bright) shelf(out,sr,3000,v.bright,true);
     if(v.old) shelf(out,sr,4200,-5,true);
     if(v.press) press(out,sr,v.press);
+    if(!same&&!v.band){ const top=y=>{ const p=z=>{ let s=1e-12; for(const q of z) s+=q*q; return s }; return 10*Math.log10(p(edge(y,sr,3000))/p(edge(y,sr,300))) }; let lost=1; for(let k=0;k<3&&lost>.5;k++){ lost=Math.min(9,top(x)-(v.dull||0)-top(out)); if(lost>.5) shelf(out,sr,2600,lost,true) } }   // as crisp as the recording it came from
     const from=levels(x,sr), even=()=>{ const g=Math.min(8,from.said/(levels(out,sr).said||1)); for(let i=0;i<out.length;i++) out[i]*=g };
     if(o.voice!=='mine') gate(out,sr,from,speed); even();
     if(v.drive){ const k=from.said*2.5+1e-6; for(let i=0;i<out.length;i++) out[i]=k*Math.tanh(out[i]/k*v.drive); band(out,sr,...v.band); even() }

@@ -1,0 +1,122 @@
+Write script
+Change script
+Give dis script name
+One line for each recording. If you put name and colon, na dat person go talk am. Time inside bracket, like (3s), na how long the line get.
+Comot script
+Cancel
+Use dis script
+Give dis recording name
+Add audio file
+Microphone
+Comot noise
+Cut long pause
+Make e fit {n} s
+Return am to normal
+Use audio file
+Comot dis take
+Another thing
+E dey record
+E don pause
+Line {i} out of {n}
+Take {n}
+Record
+Record again
+Pause
+Stop
+Continue
+Play am
+Next line
+New recording
+E dey prepare
+E dey save
+E dey open microphone
+Wetin you wan talk?
+Lines
+Voice
+Edit
+Words
+My own voice
+Woman
+Man
+Pikin
+Old mama
+Old papa
+Narrator
+Storyteller
+Radio presenter
+Podcast
+Promo
+Film trailer
+Stadium
+Robot
+Auto-tune
+Cartoon
+Giant
+Whisper
+Phone call
+Megaphone
+High or low
+Depth
+Bass
+Brightness
+Tuning
+Speed
+People
+Marketing
+Characters
+Download {n} recording
+E don download.
+E don download, with caption for each line.
+out of {t}
+out of like {t}
+Language
+Write wetin I talk
+Write am again
+First time only: you go download {n} MB. Your recording no dey comot from dis device.
+E dey get ready: {n}%
+E dey listen. E fit take one or two minutes.
+Read am, then correct anywhere wey e miss.
+Translate am to
+Translate dis script
+Translate dis words
+E dey translate {i} out of {n}
+For dis one, use any AI wey you get. Copy the request, give am to Claude or any AI, then paste the answer here.
+Copy the request
+E don copy.
+Paste the answer here
+Use dis translation
+We no see any microphone. Plug one, or add audio wey you don record before.
+We no hear any sound. Check say na the correct microphone dey on, then record again.
+Dis take low well well. Move near the microphone, then record again.
+Dis take too loud for some places. Shift back small, then record again.
+Dis take na {a} s, but the line get {b} s.
+E no work. Check your network, then try again.
+The free tools still dey learn dis language, so mistake fit plenty.
+The answer suppose get {n} lines. Paste everything.
+Dis language too heavy for phone. Open dis page for computer.
+Use am with Claude or Codex
+Find language
+We no see am
+Who dey talk?
+No face
+Face {n}
+Change face
+Go up
+Go down
+Small
+Big
+Slow
+Fast
+Light
+Heavy
+Soft
+Sharp
+Normal
+Robot
+Hear am for {l}
+Read dis line for {l}
+Na computer voice dey read am, no be your own.
+First time only: {n} MB to download.
+E dey read {i} for inside {n}
+Dis voice no fit talk {x}. Write am as e dey sound.
+Free voice never dey for {l}.

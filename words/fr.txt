@@ -1,0 +1,122 @@
+Écrire un texte
+Modifier le texte
+Nommez ce texte
+Une ligne par enregistrement. Un nom suivi de deux-points donne la ligne à un personnage. Une durée entre parenthèses, comme (3s), indique le temps prévu.
+Supprimer le texte
+Annuler
+Utiliser ce texte
+Nommez cet enregistrement
+Ajouter un fichier audio
+Microphone
+Supprimer le bruit
+Réduire les pauses
+Ajuster à {n} s
+Réinitialiser
+Utiliser un fichier audio
+Supprimer la prise
+Autre chose
+Enregistrement
+En pause
+Ligne {i} sur {n}
+Prise {n}
+Enregistrer
+Recommencer
+Pause
+Arrêter
+Continuer
+Écouter
+Ligne suivante
+Nouvel enregistrement
+Préparation
+Sauvegarde
+Ouverture du micro
+Que voulez-vous dire ?
+Lignes
+Voix
+Retouche
+Mots
+Ma voix
+Femme
+Homme
+Enfant
+Vieille dame
+Vieil homme
+Narrateur
+Conteur
+Animateur radio
+Podcast
+Promo
+Bande-annonce
+Stade
+Robot
+Auto-tune
+Dessin animé
+Géant
+Chuchotement
+Appel téléphonique
+Mégaphone
+Hauteur
+Profondeur
+Basses
+Brillance
+Justesse
+Vitesse
+Personnes
+Marketing
+Personnages
+Télécharger {n} enregistrement(s)
+Téléchargé.
+Téléchargé, avec les sous-titres de chaque ligne.
+sur {t}
+sur environ {t}
+Langue
+Écrire ce que j’ai dit
+Réécrire les mots
+La première fois seulement : {n} Mo à télécharger. Votre enregistrement reste sur cet appareil.
+Préparation : {n} %
+Écoute en cours. Cela peut prendre une minute ou deux.
+Relisez et corrigez les erreurs.
+Traduire en
+Traduire ce texte
+Traduire ces mots
+Traduction {i} sur {n}
+Pour celle-ci, il faut une IA que vous utilisez déjà. Copiez la demande, donnez-la à Claude ou à une autre IA, puis collez sa réponse ici.
+Copier la demande
+Copié.
+Collez la réponse ici
+Utiliser cette traduction
+Aucun micro trouvé. Branchez-en un, ou ajoutez un fichier audio.
+Aucun son n’a été capté. Vérifiez que le bon micro est actif, puis recommencez.
+Cette prise est très faible. Rapprochez-vous du micro et recommencez.
+Cette prise est trop forte par endroits. Reculez un peu et recommencez.
+Cette prise dure {a} s et la ligne prévoit {b} s.
+Cela n’a pas marché. Vérifiez votre connexion et réessayez.
+Les outils gratuits apprennent encore cette langue : attendez-vous à plus d’erreurs.
+La réponse doit avoir {n} lignes. Collez-la en entier.
+Cette langue est trop lourde pour un téléphone. Ouvrez cette page sur un ordinateur.
+L’utiliser avec Claude ou Codex
+Chercher une langue
+Aucun résultat
+Qui parle ?
+Aucun visage
+Visage {n}
+Changer de visage
+Plus aigu
+Plus grave
+Petite
+Grande
+Lent
+Rapide
+Fine
+Pleine
+Douce
+Nette
+Naturel
+Robot
+Écouter en {l}
+Lire cette ligne en {l}
+C’est une voix d’ordinateur qui lit, pas la vôtre.
+La première fois seulement : {n} Mo à télécharger.
+Lecture {i} sur {n}
+Cette voix ne peut pas dire {x}. Écrivez-le comme il se prononce.
+Il n’y a pas encore de voix gratuite en {l}.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Na My Voice",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Record your own voice, in your own accent, beside any website. Clean it, change it, and download it with captions. Free.",
   "homepage_url": "https://benard420.github.io/na-my-voice/",
   "minimum_chrome_version": "116",

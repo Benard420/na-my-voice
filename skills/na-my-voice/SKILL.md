@@ -25,6 +25,12 @@ If one person plays several characters, name who says each line and, if you like
 {"title": "Road talk", "cast": {"Ada": "woman", "Tunde": "oldman"}, "lines": [{"id": "1", "character": "Ada", "text": "Is the road free?"}, {"id": "2", "character": "Tunde", "text": "Leave now."}]}
 ```
 
+If the script is not in English, add `lang` (`pcm` Nigerian Pidgin, `yo`, `ha`, `ig`, `sw`, `hi`, `ta`, `ar`, `fr` and so on). To let someone say an existing script in another language, translate it yourself, line by line, as natural speech of about the same length, and keep the first words in `from`: they show in small type under the line. Say that a native speaker should check it, above all for Yoruba, Hausa and Igbo.
+
+```json
+{"title": "Road talk in Pidgin", "lang": "pcm", "lines": [{"id": "1", "text": "Road free?", "from": "Is the road free?"}]}
+```
+
 Voice names: `mine`, `woman`, `man`, `child`, `oldwoman`, `oldman`, `narrator`, `story`, `radio`, `podcast`, `promo`, `trailer`, `stadium`, `robot`, `tune`, `cartoon`, `giant`, `whisper`, `phone`, `megaphone`.
 
 ## The project way
@@ -38,7 +44,7 @@ Voice names: `mine`, `woman`, `man`, `child`, `oldwoman`, `oldman`, `narrator`, 
 
 ## The artifact way
 
-1. If the person already has a Na My Voice artifact, use that one. Otherwise publish `recorder/index.html` unchanged as a new private artifact, with the capabilities `microphone`, `db`, `user` and `comments`.
+1. If the person already has a Na My Voice artifact, use that one. Otherwise publish `recorder/index.html` unchanged as a new private artifact, with the capabilities `microphone`, `db`, `user`, `comments` and `sample` (`sample` lets the Words tab translate with the person's own Claude, and asks them first).
 2. Add the script to the artifact's database at `scripts/<short-name>`, with today's date as `added`. The newest shows first. Keep the `id` of every line that stays when you edit one.
 3. Give the person the link and ask them to open it at claude.ai in a web browser. The Claude phone apps do not give pages the microphone; "Add an audio file" works there.
 4. When they say the recordings are in, find their user id with the database's who-am-I tool and list `data/users/<id>`: one document per recording, with `order`, `text`, `duration`, `mime`, `parts` and `bytes`.
@@ -49,7 +55,8 @@ Voice names: `mine`, `woman`, `man`, `child`, `oldwoman`, `oldman`, `narrator`, 
 - Each file's times start at zero. When you place a recording at 4.2 seconds in a video, add 4.2 to its captions.
 - Use `words` to land a movement, a cut or a highlighted caption on the word being said.
 - The times come from lining the script up with the sound, not from recognising speech. They are usually within about a tenth of a second, and less exact around long pauses. If the person changed the words while reading, transcribe the recording instead.
-- A free recording has no script, so it has no captions.
+- A free recording has captions only if the person pressed **Write down the words**.
+- `said` is what was really spoken, checked by the person, and `language` is the language. Trust `said` over `text`. A line that was translated also carries `from`.
 - `tightened` means the long pauses are already shortened. `fitted` is the length in seconds that a line was fitted to.
 
 ## Before you use the audio
@@ -62,7 +69,7 @@ Voice names: `mine`, `woman`, `man`, `child`, `oldwoman`, `oldman`, `narrator`, 
 
 Background noise is removed from new recordings unless the person turns off **Remove noise**. When recordings are sent to Claude, the untouched original comes along too.
 
-The voices are in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone), plus Pitch, Depth, Bass, Brightness, Tuning and Speed. **Tighten pauses** shortens long gaps and takes out an "erm" that stands alone; it keeps one it is not sure about. **Fit to 4 s** shows when a line has a time: it shortens the pauses, then speeds the line up by a fifth at most, and says so if the take is still too long. They work on the person's device with ordinary sound processing. They do not change an accent: the accent is the speaker's own, which is the point. If someone asks for a different accent, say that this tool cannot do it.
+The voices are in three groups: People (Woman, Man, Child, Old woman, Old man), Marketing (Narrator, Storyteller, Radio host, Podcast, Promo, Movie trailer, Stadium) and Characters (Robot, Auto-tune, Cartoon, Giant, Whisper, Phone call, Megaphone), plus Pitch, Depth, Bass, Brightness, Tuning and Speed. **Tighten pauses** shortens long gaps and takes out an "erm" that stands alone; it keeps one it is not sure about. **Fit to 4 s** shows when a line has a time: it shortens the pauses, then speeds the line up by a fifth at most, and says so if the take is still too long. They work on the person's device with ordinary sound processing. They do not change an accent: the accent is the speaker's own, which is the point. The **Words** tab writes down what was said and translates scripts. Writing down works on the web page and the project page, not inside Claude: there, transcribe the recording yourself if you can. If someone asks for a different accent, say that this tool cannot do it.
 
 ## Rules
 

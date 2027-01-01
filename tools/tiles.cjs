@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Takes the small pictures of the 3D people that the recorder shows until, or instead of, the live ones.
+//   node tools/tiles.cjs <folder with node_modules> <folder with the baked .bin files>
+// Writes faces/people.webp (a row a person), faces/mouths.webp (a row a person: every mouth between shut, aah, eee and ooo, then the shut eyes)
+// and faces/people.json (who is there, the colour behind them, and where each mouth and eye sits). Needs Playwright and ImageMagick.
+const http=require('http'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),{chromium}=require('playwright');
+const [mods,cast]=process.argv.slice(2).map(p=>path.resolve(p)), root=path.join(__dirname,'..'), S=288, CW=112, CH=84;
+/* The colour behind each person: our pinks, creams and reds, never the colour of their own clothes. */
+const BG={woman:'#f6cfc6',man:'#f0a79b',narrator:'#f4e6d6',radio:'#f6cfc6',me1:'#f4e6d6',child:'#f4e6d6',oldwoman:'#f4e6d6',oldman:'#f0a79b',story:'#f6cfc6',podcast:'#f0a79b',promo:'#e9877a',trailer:'#f4e6d6',stadium:'#f6cfc6',robot:'#f0a79b',tune:'#f4e6d6',cartoon:'#f6cfc6',giant:'#f4e6d6',whisper:'#e9877a',phone:'#f4e6d6',megaphone:'#f6cfc6',me2:'#f6cfc6',me3:'#e9877a',me4:'#f0a79b',me5:'#f6cfc6'};
+const PAGE=`<!doctype html><meta charset=utf8><canvas id=c></canvas><script type=importmap>{"imports":{"three":"/n/three/build/three.module.js","three/addons/":"/n/three/examples/jsm/"}}</script><script type=module>
+import {studio} from '/p/person.js'; import {make} from '/p/made.js'; import {actor} from '/p/act.js';
+const S=${S},CW=${CW},CH=${CH},B=S*2,M=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+window.shoot=async name=>{ const room=studio(document.getElementById('c')); room.resize(B,B,1); /* the same square as the live one, so that hair and hats rise above the tile whole */ const p=await make(room,'/d/',name); room.aim(p.head); p.touch.step(0); const act=actor(p), near=1.5*(p.look.near||1);
+  const full={aa:{aa:.83},ee:{ee:.78},oo:{oo:.78},shut:{}}, mix=(a,b,t)=>{ const o={}; for(const k of ['aa','ee','oo']) o[k]=(full[a][k]||0)*(1-t)+(full[b][k]||0)*t; return o };
+  const shot=(mouth,o={})=>{ act({t:0,in:1,side:1,dist:Math.min(near,(p.low-.05)/.1763),down:.03,nod:.02,smile:.3,mouth,...o}); room.R.render(room.S,room.cam); const c=M(B,B); c.getContext('2d').drawImage(room.R.domElement,0,0); return c };
+  const base=shot({}), px=c=>c.getContext('2d').getImageData(0,0,B,B).data, b0=px(base), box=cs=>{ let x0=B,x1=0,y0=B,y1=0; for(const c of cs){ const d=px(c); for(let y=0;y<B;y+=2) for(let x=0;x<B;x+=2){ const i=(y*B+x)*4; if(Math.abs(d[i]-b0[i])+Math.abs(d[i+1]-b0[i+1])+Math.abs(d[i+2]-b0[i+2])+Math.abs(d[i+3]-b0[i+3])>60){ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y) } } } return [(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0] };
+  const cells=['aa','ee','oo'].map(k=>shot(full[k])); for(const [a,b] of [['shut','aa'],['shut','ee'],['shut','oo'],['aa','ee'],['aa','oo'],['ee','oo']]) for(const t of [.25,.5,.75]) cells.push(shot(mix(a,b,t)));
+  const eyes=shot({},{blink:1}), m=box(cells.slice(0,3)), e=box([eyes]), w=Math.max(m[2],m[3]/.75,e[2],e[3]/.75)*1.22, h=w*.75;
+  const body=M(S,S), x=body.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(base,0,0,S,S); const row=M(CW*22,CH), r=row.getContext('2d'); r.imageSmoothingQuality='high';
+  [...cells,eyes].forEach((c,i)=>{ const q=i===21?e:m, t=M(CW,CH), g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,m[0]-w/2,q[1]-h/2,w,h,0,0,CW,CH); g.globalCompositeOperation='destination-in'; g.translate(CW/2,CH/2); g.scale(CW/2,CH/2); const s=g.createRadialGradient(0,0,0,0,0,1); s.addColorStop(.84,'#000'); s.addColorStop(1,'#0000'); g.fillStyle=s; g.fillRect(-1,-1,2,2); r.drawImage(t,i*CW,0) });
+  return {body:body.toDataURL(),row:row.toDataURL(),at:{x:+(m[0]/B).toFixed(4),y:+(m[1]/B).toFixed(4),eye:+(e[1]/B).toFixed(4),w:+(w/B).toFixed(4)}} }; window.ok=1;
+</script>`;
+(async()=>{ const s=http.createServer((q,a)=>{ const u=q.url.split('?')[0]; if(u==='/'){ a.writeHead(200,{'content-type':'text/html'}); return a.end(PAGE) } const d={p:path.join(root,'people'),n:mods,d:cast}[u[1]], f=d&&path.join(d,u.slice(3)); if(!f||!fs.existsSync(f)){ a.writeHead(404); return a.end() } a.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':'application/octet-stream'}); fs.createReadStream(f).pipe(a) }).listen(0), at='http://127.0.0.1:'+s.address().port+'/';
+  const who=Object.keys(BG), tmp=fs.mkdtempSync('/tmp/tiles-'), got={}, left=[...who], b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  await Promise.all([0,1,2,3].map(async()=>{ while(left.length){ const w=left.shift(), p=await b.newPage(); await p.goto(at); await p.waitForFunction('window.ok'); const r=await p.evaluate(n=>shoot(n),w); for(const k of ['body','row']) fs.writeFileSync(`${tmp}/${w}-${k}.png`,Buffer.from(r[k].split(',')[1],'base64')); got[w]=r.at; await p.close() } }));
+  for(const [k,f,q] of [['body','people',84],['row','mouths',62]]) execFileSync('convert',[...who.map(w=>`${tmp}/${w}-${k}.png`),'-append','-quality',q,'-define','webp:method=6',path.join(root,'faces',f+'.webp')]);
+  fs.writeFileSync(path.join(root,'faces/people.json'),JSON.stringify(who.map(w=>({who:w,bg:BG[w],talks:true,turns:false,...got[w],real:w})),null,1)+'\n'); console.log(got); await b.close(); s.close() })();

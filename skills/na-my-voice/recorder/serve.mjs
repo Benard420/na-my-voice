@@ -19,7 +19,7 @@ let scripts = [];
 if (arg('script')) {
   const s = JSON.parse(fs.readFileSync(arg('script'), 'utf8'));
   if (!Array.isArray(s.lines) || !s.lines.length) { console.error('The script needs a "lines" list.'); process.exit(1) }
-  scripts = [{ id: slug(s.title) || 'script', title: s.title || 'Script', lines: s.lines.map((l, i) => ({ ...l, id: String(l.id ?? i + 1), text: String(l.text ?? l) })) }];
+  scripts = [{ ...(s.cast && { cast: s.cast }), ...(s.lang && { lang: s.lang }), id: slug(s.title) || 'script', title: s.title || 'Script', lines: s.lines.map((l, i) => ({ ...l, id: String(l.id ?? i + 1), text: String(l.text ?? l) })) }];
 }
 const list = () => { try { return JSON.parse(fs.readFileSync(listFile, 'utf8')) } catch { return [] } };
 const body = q => new Promise((yes, no) => { const parts = []; let size = 0;
