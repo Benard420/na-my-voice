@@ -1,0 +1,7 @@
+What the page uses to write down speech and read translations aloud. All of it runs on the visitor's own device.
+
+voices/            OpenBible VITS voices by Coqui and Masakhane, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Changed: converted to ONNX and stored at half size. The changed files carry the same licence.
+espeak-ng.*        eSpeak NG, GPL 3.0, see LICENSE-espeak-ng.txt. Source: https://github.com/espeak-ng/espeak-ng , built by https://github.com/echogarden-project/espeak-ng-emscripten . Changed: only the languages we use are kept, with tools/speech.mjs.
+transformers.*     Transformers.js, Apache 2.0, see LICENSE-transformers.txt. https://github.com/huggingface/transformers.js
+ort*               ONNX Runtime Web, MIT. https://github.com/microsoft/onnxruntime
+Loaded from huggingface.co when asked for: Ohun speech models by apabiekun (CC BY-SA 4.0), Whisper by OpenAI (MIT) and Kokoro voices (Apache 2.0).
