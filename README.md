@@ -21,7 +21,7 @@ AI voices cost credits, and few of them sound like where you are from. If you ca
 - Fits a line to its time. If a line has 4 seconds, one switch brings a longer take down to it gently, or tells you it is too long.
 - Casts a script. Write `Ada: Is the road free?` and choose Ada's voice once. All her lines follow.
 - Hands the audio to your assistant, or downloads it as WAV.
-- Writes down what you said, in the language you said it in: Nigerian Pidgin, Yoruba, Hausa, Igbo, Hindi, Tamil, Swahili, Arabic, French and more. You correct it, and your captions follow.
+- Coming next: writes down what you said, in the language you said it in: Nigerian Pidgin, Yoruba, Hausa, Igbo, Hindi, Tamil, Swahili, Arabic, French and more. You correct it, and your captions follow.
 - Turns a script or a recording into another language, one line at a time with the first words underneath, ready for you to say in your own voice.
 - Reads a translation aloud, so you can hear how it sounds before you say it. This uses a free computer voice, not a copy of yours.
 - Gives every voice its own 3D person, who follows your pointer and moves their lips to what you record.

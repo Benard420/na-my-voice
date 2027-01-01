@@ -200,7 +200,7 @@ const TABS = {lines:['Lines','script_'],voice:['Voice','fx'],edit:['Edit','chang
 $('tabs').append(...Object.entries(TABS).map(([k,[n,id]])=>{ const b=document.createElement('button'); tr(b,n); b.dataset.k=k; b.id='tab-'+k; b.setAttribute('role','tab'); b.setAttribute('aria-controls',id); $(id).setAttribute('role','tabpanel'); $(id).setAttribute('aria-labelledby',b.id); b.onclick=()=>pickTab(k); return b }));
 function pickTab(k){ tab[isFree()?'free':'script']=k; draw(); $('panel').scrollTop=0 }
 $('tabs').onkeydown=e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key], bs=[...$('tabs').querySelectorAll('button:not([hidden])')], i=bs.indexOf(document.activeElement); if(!d||i<0) return; e.preventDefault(); const b=bs[(i+d+bs.length)%bs.length]; pickTab(b.dataset.k); b.focus() };
-function drawSide(t,all){ const can={lines:all.length>1,voice:!!t,edit:!!t,words:!forFigma&&(!!t||!isFree()&&all.length>0)}, ks=Object.keys(can).filter(k=>can[k]); let on=tab[isFree()?'free':'script']; if(!can[on]) on=ks[0];
+function drawSide(t,all){ const can={lines:all.length>1,voice:!!t,edit:!!t,words:!forFigma&&(isFree()?!!t&&(canWrite()||!!t.said):!!t||all.length>0)}, ks=Object.keys(can).filter(k=>can[k]); let on=tab[isFree()?'free':'script']; if(!can[on]) on=ks[0];
   $('side').hidden=!ks.length||!!writing; $('tabs').hidden=ks.length<2; $('desk').classList.toggle('wide',ks.length>0&&!writing); $('panel').inert=mode!=='idle';
   for(const b of $('tabs').querySelectorAll('button')){ b.hidden=!can[b.dataset.k]; b.disabled=mode!=='idle'; b.setAttribute('aria-selected',b.dataset.k===on); b.tabIndex=b.dataset.k===on?0:-1 }
   for(const k in TABS) $(TABS[k][1]).hidden=k!==on; slide($('tabs')) }
@@ -322,9 +322,11 @@ const langs = () => mem.get('langs',{});
 const scriptOf = id => scripts.find(s=>s.id===id);
 const langOf = t => isFree() ? t?.lang||mem.get('lang','en') : scriptOf(scriptId)?.lang||langs()[scriptId]||'en';
 const heardIn = t => t?.said ?? (t&&lineOf(t)?.text);          // the words of a take: what was really said, or else its line
-const canHear = () => dest!=='claude' && !host.ready && !forFigma && typeof Worker==='function';
+const canHear = () => dest!=='claude' && !host.ready && !forFigma && location.protocol!=='chrome-extension:' && typeof Worker==='function';
+// Writing down needs a library that sits beside the page. Ask once if it is there, and offer the button only then.
+let pen=null; const canWrite = () => { if(pen===null&&canHear()){ pen=false; fetch(Lang.from+'transformers.web.min.js',{method:'HEAD'}).then(r=>{ pen=r.ok; if(pen) draw() },()=>{}) } return !!pen&&canHear() };
 const pickLang = (sel,v,skip) => { const k=skip||'all'; if(sel.dataset.k!==k){ sel.dataset.k=k; sel.replaceChildren(...Object.keys(Lang.ALL).filter(c=>c!==skip).map(c=>new Option(Lang.own(c)+(Lang.own(c)===Lang.english(c)?'':'  ·  '+Lang.english(c)),c))) } sel.value=v };
-function drawTongue(t){ const c=langOf(t), e=Lang.ear(c), able=!!t&&canHear(); pickLang($('spoken'),c); $('spoken').disabled=!!hearing||!!turning||!!reading||busy();
+function drawTongue(t){ const c=langOf(t), e=canWrite()?Lang.ear(c):null, able=!!t&&canHear(); pickLang($('spoken'),c); $('spoken').disabled=!!hearing||!!turning||!!reading||busy();
   let to=mem.get('into',c==='en'?'fr':'en'); if(to===c) to=c==='en'?'fr':'en'; pickLang($('target'),to,c);
   $('hear').hidden=!able||!e||e.tooBig; tr($('hear'),hearing?'Cancel':t?.said==null?'Write down the words':'Write them down again'); $('hear').disabled=busy()||working||!!turning||!!wants||!!reading;
   const p=$('hearing'); if(!able) p.textContent=''; else if(!hearing&&!p.dataset.keep) p.textContent=e?.tooBig?T('This language is too big for a phone. Open this page on a computer.'):!e||mem.get('ears',[]).includes(e.id)?'':T('First time only: {n} MB to download. Your recording stays on this device.',{n:e.size});

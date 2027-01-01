@@ -48,5 +48,5 @@ const Lang = (() => {
   /* A free recording becomes lines a person can read one at a time. */
   function sentences(text,c){ let all; try{ all=[...new Intl.Segmenter(c==='pcm'?'en':c,{granularity:'sentence'}).segment(text)].map(s=>s.segment.trim()).filter(Boolean) }catch{ all=[text] }
     return all.flatMap(s=>{ const w=s.split(/\s+/); if(w.length<=28) return [s]; const n=Math.ceil(w.length/22), out=[]; for(let i=0;i<n;i++) out.push(w.slice(Math.round(i*w.length/n),Math.round((i+1)*w.length/n)).join(' ')); return out }) }
-  return {ALL,own,english,rtl,ear,hear,reads,speak,builtIn,translate,ask,answer,sentences};
+  return {ALL,from,own,english,rtl,ear,hear,reads,speak,builtIn,translate,ask,answer,sentences};
 })();
